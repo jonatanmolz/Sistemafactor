@@ -43,7 +43,7 @@
     { group: 'Ferramentas', name: 'Romaneio', href: 'romaneio.html', levels: ['05', '07'] },
     { group: 'Ferramentas', name: 'Movimentação', href: 'movimentacao.html', levels: ['05', '07'] },
     { group: 'Ferramentas', name: 'Fechamento de Remessas', href: 'encerramento.html', levels: ['05', '07'] },
-    { group: 'Ferramentas', name: 'Relatorio Geral', href: 'relatoriogeral.html', levels: ['01', '02', '04', '05', '06', '07'] },
+    { group: 'Ferramentas', name: 'Relatorio Geral', href: 'relatoriogeral.html', levels: ['01','05', '07'] },
 
     // Corte
     { group: 'Corte', name: 'Corte', href: 'corte.html', levels: ['02', '07'] },
@@ -69,6 +69,7 @@
     { group: 'Fábrica', name: 'Distribuição', href: 'distribuicao.html', levels: ['04', '07'] },
     { group: 'Fábrica', name: 'Talonagem', href: 'talonagem.html', levels: ['04', '07'] },
     { group: 'Fábrica', name: 'Montagem', href: 'montagem.html', levels: ['05', '07'] },
+    { group: 'Fábrica', name: 'Material atelier', href: 'materiaisatt.html', levels: ['06', '07'] },
 
     //Backup
     { group: 'Backup', name: 'Backup', href: 'migracaotaloes.html', levels: ['07'] },
