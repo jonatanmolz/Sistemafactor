@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materiais dos Ateliês - Factor</title>
+  <style>
+    :root{
+      --bg:#f3f5f8;--card:#fff;--text:#20252b;--muted:#6b7280;--border:#dfe3e8;
+      --primary:#0d6efd;--primary-dark:#0b5ed7;--success:#198754;--danger:#dc3545;
+      --warning:#f59e0b;--dark:#2f343a;--soft:#f8fafc;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);margin:0}
+    button,input,select{font:inherit}
+    .page{max-width:1500px;margin:0 auto;padding:22px 18px 42px}
+    .hero{background:linear-gradient(135deg,#2f343a,#48515b);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+    .hero h1{margin:0 0 4px;font-size:1.5rem}.hero p{margin:0;color:#dbe1e8;font-size:.92rem}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .tab-btn{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
+    .tab-btn.active{background:var(--dark);border-color:var(--dark);color:#fff}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .grid{display:grid;gap:16px}.grid-2{grid-template-columns:minmax(330px,.72fr) minmax(560px,1.28fr)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.045)}
+    .card h2{font-size:1.05rem;margin:0 0 14px}.card-title-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.card-title-row h2{margin:0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.span-2{grid-column:1/-1}
+    label{display:block;font-size:.78rem;font-weight:700;color:#4b5563;margin-bottom:5px;text-transform:uppercase;letter-spacing:.02em}
+    input,select{width:100%;border:1px solid #cfd5dc;border-radius:9px;padding:10px 11px;background:#fff;color:#20252b;outline:none}
+    input:focus,select:focus{border-color:#86b7fe;box-shadow:0 0 0 3px rgba(13,110,253,.12)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover:not(:disabled){background:var(--primary-dark)}
+    .btn-success{background:var(--success);color:#fff}.btn-danger{background:var(--danger);color:#fff}.btn-gray{background:#e9ecef;color:#222}.btn-dark{background:var(--dark);color:#fff}.btn-outline{background:#fff;border:1px solid #cfd5dc;color:#20252b}
+    .message{display:none;margin-top:12px;padding:10px 12px;border-radius:9px;font-size:.88rem;font-weight:700}.message.show{display:block}.message.success{background:#e9f7ef;color:#146c43;border:1px solid #badbcc}.message.error{background:#fdecef;color:#9f2533;border:1px solid #f1b7c0}.message.info{background:#eaf3ff;color:#084298;border:1px solid #b6d4fe}
+    .table-wrap{width:100%;overflow:auto;border:1px solid var(--border);border-radius:10px;background:#fff}.table-wrap.tall{max-height:64vh}
+    table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:760px}th,td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:middle}thead th{background:#f2f4f6;position:sticky;top:0;z-index:2;font-size:.75rem;text-transform:uppercase;color:#4b5563}tbody tr:hover{background:#f8fbff}.money{text-align:right;white-space:nowrap}.center{text-align:center}.cell-actions{white-space:nowrap;text-align:right}.mini-btn{border:0;border-radius:7px;padding:6px 9px;font-size:.76rem;font-weight:700;cursor:pointer;margin-left:4px}.mini-edit{background:#e7f1ff;color:#084298}.mini-off{background:#f4f4f5;color:#52525b}.mini-print{background:#e9f7ef;color:#146c43}.badge{display:inline-block;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:800}.badge-ok{background:#e9f7ef;color:#146c43}.badge-low{background:#fff3cd;color:#856404}.badge-off{background:#eceff1;color:#6b7280}
+    .toolbar{display:grid;grid-template-columns:1.4fr repeat(2,minmax(150px,.7fr)) auto;gap:9px;align-items:end}.toolbar-report{grid-template-columns:1.15fr .8fr .8fr 1.15fr auto auto}
+    .muted{color:var(--muted);font-size:.84rem}.empty{padding:26px;text-align:center;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px;margin-bottom:14px}.stat{border:1px solid var(--border);background:var(--soft);border-radius:10px;padding:10px 12px}.stat small{display:block;color:#6b7280;font-weight:700;text-transform:uppercase;font-size:.67rem;margin-bottom:3px}.stat strong{font-size:1.08rem}
+    .saida-layout{display:grid;grid-template-columns:minmax(350px,.78fr) minmax(600px,1.22fr);gap:16px}.cart-total{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;background:#f3f6fa;border-radius:10px;margin-top:12px;font-size:1.05rem}.cart-total strong{font-size:1.25rem}.stock-hint{font-size:.78rem;color:#6b7280;margin-top:5px}
+    .filters-note{margin-top:8px;color:#6b7280;font-size:.78rem}.report-info{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}.report-info strong{font-size:.92rem}
+    .multi-filter{position:relative}.multi-toggle{width:100%;text-align:left;border:1px solid #cfd5dc;background:white;padding:10px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.multi-list{position:absolute;top:100%;left:0;width:max(100%,260px);max-height:260px;overflow-y:auto;z-index:30;background:#fff;border:1px solid #cfd5dc;box-shadow:0 9px 20px #0002;padding:9px;border-radius:9px}.multi-list label{display:flex;align-items:center;gap:8px;font-weight:500;text-transform:none;margin:0;padding:6px;cursor:pointer}.multi-list input{width:auto}.folder-panel{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:10px;margin:12px 0}.folder-panel .muted{flex:1;min-width:190px}.loading{opacity:.62;pointer-events:none}.danger-text{color:#b42318;font-weight:700}
+    @media(max-width:1050px){.grid-2,.saida-layout{grid-template-columns:1fr}.toolbar,.toolbar-report{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:650px){.page{padding:12px 9px 28px}.form-grid,.toolbar,.toolbar-report,.stats{grid-template-columns:1fr}.span-2{grid-column:auto}.hero{border-radius:12px}.card{padding:12px}.tabs{position:sticky;top:55px;z-index:15;background:var(--bg);padding:6px 0}.tab-btn{flex:1;padding:9px 8px}}
+  </style>
+</head>
+<body>
+  <script src="navegacao.js"></script>
+  <main class="page" id="mainPage">
+    <section class="hero">
+      <h1>Materiais dos Ateliês</h1>
+      <p>Cadastro de materiais, controle de estoque, emissão de vales e relatório de saídas.</p>
+    </section>
+
+    <div id="firebaseStatus" role="alert" aria-live="polite" style="display:none;background:#fff7ed;border:1px solid #f59e0b;color:#7c2d12;padding:13px 16px;border-radius:10px;margin:14px 0;white-space:pre-line"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="produtos" type="button">Produtos</button>
+      <button class="tab-btn" data-tab="saida" type="button">Saída</button>
+      <button class="tab-btn" data-tab="relatorio" type="button">Relatório</button>
+    </div>
+
+    <section class="tab-panel active" id="tab-produtos">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2 id="produtoFormTitle">Cadastrar produto</h2>
+          <form id="produtoForm">
+            <div class="form-grid">
+              <div class="span-2">
+                <label for="produtoNome">Produto</label>
+                <input id="produtoNome" maxlength="120" required placeholder="Ex.: Cola, linha, agulha...">
+              </div>
+              <div class="span-2"><label for="produtoCategoria">Categoria</label><input id="produtoCategoria" list="categoriasSugestoes" maxlength="90" placeholder="Ex.: Linhas, colas, agulhas" required><datalist id="categoriasSugestoes"></datalist></div>
+              <div>
+                <label for="produtoCompra">Valor de compra</label>
+                <input id="produtoCompra" type="number" min="0" step="0.01" required placeholder="0,00">
+              </div>
+              <div>
+                <label for="produtoVenda">Valor de venda</label>
+                <input id="produtoVenda" type="number" min="0" step="0.01" required placeholder="0,00">
+              </div>
+              <div class="span-2">
+                <label for="produtoEstoque">Estoque inicial (somente no cadastro)</label>
+                <input id="produtoEstoque" type="number" min="0" step="0.001" required placeholder="0">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-success" type="submit" id="produtoSalvarBtn">Cadastrar produto</button>
+              <button class="btn btn-gray" type="button" id="produtoCancelarBtn" hidden>Cancelar edição</button>
+            </div>
+          </form>
+          <div class="message" id="produtoMessage"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2>Produtos cadastrados</h2>
+            <button class="btn btn-outline" type="button" id="recarregarProdutosBtn">Atualizar</button>
+          </div>
+          <div class="toolbar" style="grid-template-columns:1fr minmax(160px,.55fr) auto">
+            <div><label for="buscaProduto">Buscar produto</label><input id="buscaProduto" placeholder="Digite o nome"></div>
+            <div><label for="filtroCategoriaProdutos">Categoria</label><select id="filtroCategoriaProdutos"><option value="">Todas</option></select></div>
+            <button class="btn btn-gray" type="button" id="mostrarInativosBtn">Mostrar inativos</button>
+          </div>
+          <div class="stats" style="margin-top:12px">
+            <div class="stat"><small>Produtos ativos</small><strong id="statProdutos">0</strong></div>
+            <div class="stat"><small>Itens em estoque</small><strong id="statEstoque">0</strong></div>
+            <div class="stat"><small>Custo do estoque</small><strong id="statCusto">R$ 0,00</strong></div>
+            <div class="stat"><small>Venda do estoque</small><strong id="statVenda">R$ 0,00</strong></div>
+          </div>
+          <div class="table-wrap tall">
+            <table>
+              <thead><tr><th>Produto</th><th>Categoria</th><th class="money">Compra</th><th class="money">Venda</th><th class="money">Estoque</th><th>Status</th><th></th></tr></thead>
+              <tbody id="produtosBody"><tr><td colspan="7" class="empty">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-title-row"><h2>Entrada de produtos no estoque</h2><span class="muted">Cada entrada fica registrada no histórico.</span></div>
+        <form id="entradaForm" class="form-grid">
+          <div><label for="entradaProduto">Produto</label><select id="entradaProduto" required><option value="">Selecione</option></select></div>
+          <div><label for="entradaQuantidade">Quantidade recebida</label><input id="entradaQuantidade" type="number" min="0.001" step="0.001" required></div>
+          <div class="span-2"><label for="entradaObs">Observação / fornecedor (opcional)</label><input id="entradaObs" maxlength="250" placeholder="Ex.: Nota fiscal, fornecedor..."></div>
+          <div class="span-2"><button type="submit" class="btn btn-primary" id="registrarEntradaBtn">Registrar entrada</button><div class="message" id="entradaMessage"></div></div>
+        </form>
+        <h2 style="margin-top:20px">Últimas entradas</h2>
+        <div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Categoria</th><th class="money">Quantidade</th><th>Observação</th><th>Usuário</th></tr></thead><tbody id="entradasBody"><tr><td colspan="6" class="empty">Carregando...</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-saida">
+      <div class="saida-layout">
+        <div class="card">
+          <h2>Nova saída de material</h2>
+          <div class="form-grid">
+            <div class="span-2">
+              <label for="saidaAtelier">Ateliê</label>
+              <select id="saidaAtelier"><option value="">Carregando ateliês...</option></select>
+            </div>
+            <div class="span-2">
+              <label for="saidaProduto">Produto</label>
+              <select id="saidaProduto"><option value="">Selecione</option></select>
+              <div class="stock-hint" id="saidaEstoqueHint"></div>
+            </div>
+            <div>
+              <label for="saidaQuantidade">Quantidade</label>
+              <input id="saidaQuantidade" type="number" min="0.001" step="0.001" value="1">
+            </div>
+            <div>
+              <label>Subtotal</label>
+              <input id="saidaSubtotal" disabled value="R$ 0,00">
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="adicionarItemBtn">Adicionar ao vale</button>
+            <button class="btn btn-gray" type="button" id="limparValeBtn">Limpar vale</button>
+          </div>
+          <div class="message" id="saidaMessage"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row"><h2>Itens do vale</h2><span class="muted" id="cartAtelierLabel">Nenhum ateliê selecionado</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Produto</th><th class="money">Qtd.</th><th class="money">Unitário</th><th class="money">Subtotal</th><th></th></tr></thead>
+              <tbody id="cartBody"><tr><td colspan="5" class="empty">Nenhum produto adicionado.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="cart-total"><span>Total do vale</span><strong id="cartTotal">R$ 0,00</strong></div>
+          <div class="folder-panel"><button class="btn btn-outline" type="button" id="selecionarPastaBtn">Selecionar pasta dos recibos</button><span class="muted" id="pastaStatus">Pasta não selecionada. Os PDFs serão baixados normalmente.</span></div>
+          <div class="actions" style="justify-content:flex-end">
+            <button class="btn btn-outline" type="button" id="salvarUltimoReciboBtn" disabled>Salvar recibo PDF</button>
+            <button class="btn btn-success" type="button" id="finalizarSaidaBtn">Finalizar saída e imprimir vale</button>
+          </div>
+          <p class="filters-note">Ao finalizar, o sistema confere novamente o estoque, registra a saída e desconta os materiais em uma única operação.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-relatorio">
+      <div class="card">
+        <div class="card-title-row"><h2>Relatório de saídas</h2><button class="btn btn-outline" type="button" id="recarregarRelatorioBtn">Atualizar</button></div>
+        <div class="toolbar toolbar-report">
+          <div><label for="filtroAtelier">Ateliê</label><select id="filtroAtelier"><option value="">Todos</option></select></div>
+          <div><label for="filtroDataInicio">Data inicial</label><input id="filtroDataInicio" type="date"></div>
+          <div><label for="filtroDataFim">Data final</label><input id="filtroDataFim" type="date"></div>
+          <div><label>Produtos</label><div class="multi-filter" id="produtosMulti"><button type="button" class="multi-toggle" id="filtroProdutoBtn" aria-expanded="false">Todos os produtos ▾</button><div class="multi-list" id="filtroProdutoLista" hidden></div></div></div>
+          <div><label for="filtroCategoriaRelatorio">Categoria</label><select id="filtroCategoriaRelatorio"><option value="">Todas</option></select></div>
+          <button class="btn btn-gray" type="button" id="limparFiltrosBtn">Limpar</button>
+          <button class="btn btn-dark" type="button" id="imprimirRelatorioBtn">Imprimir produtos vendidos</button>
+        </div>
+        <div class="report-info"><strong id="relatorioResumo">0 saídas</strong><span class="muted">Ordem: mais nova para mais antiga</span></div>
+        <div class="table-wrap tall">
+          <table style="min-width:1080px">
+            <thead><tr><th>Data</th><th>Vale</th><th>Ateliê</th><th>Produtos</th><th class="money">Qtd. itens</th><th class="money">Total</th><th>Lançado por</th><th></th></tr></thead>
+            <tbody id="relatorioBody"><tr><td colspan="8" class="empty">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+    import {
+      getFirestore, collection, getDocs, getDoc, doc, addDoc, updateDoc, query, where,
+      serverTimestamp, runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+
+    const firebaseConfig={
+      apiKey:"AIzaSyCLb8BeZODM8vMynaIXINx4AN_P8snTBk8",
+      authDomain:"sistemataloes.firebaseapp.com",
+      projectId:"sistemataloes",
+      storageBucket:"sistemataloes.appspot.com",
+      messagingSenderId:"684534379685",
+      appId:typeof __app_id!=="undefined"?__app_id:"default-app-id"
+    };
+
+    const app=getApps().length?getApp():initializeApp(firebaseConfig);
+    const auth=getAuth(app),db=getFirestore(app);
+    const PRODUTOS_COLLECTION="materiaisAtelierProdutos";
+    const SAIDAS_COLLECTION="materiaisAtelierSaidas";
+    const ENTRADAS_COLLECTION="materiaisAtelierEntradas";
+    const ACCESS_LEVELS=new Set(["06","07"]);
+
+    const $=id=>document.getElementById(id);
+    const els={
+      firebaseStatus:$("firebaseStatus"),mainPage:$("mainPage"),produtoForm:$("produtoForm"),produtoFormTitle:$("produtoFormTitle"),produtoNome:$("produtoNome"),produtoCategoria:$("produtoCategoria"),categoriasSugestoes:$("categoriasSugestoes"),filtroCategoriaProdutos:$("filtroCategoriaProdutos"),produtoCompra:$("produtoCompra"),produtoVenda:$("produtoVenda"),produtoEstoque:$("produtoEstoque"),produtoSalvarBtn:$("produtoSalvarBtn"),produtoCancelarBtn:$("produtoCancelarBtn"),produtoMessage:$("produtoMessage"),buscaProduto:$("buscaProduto"),mostrarInativosBtn:$("mostrarInativosBtn"),recarregarProdutosBtn:$("recarregarProdutosBtn"),produtosBody:$("produtosBody"),statProdutos:$("statProdutos"),statEstoque:$("statEstoque"),statCusto:$("statCusto"),statVenda:$("statVenda"),
+      entradaForm:$("entradaForm"),entradaProduto:$("entradaProduto"),entradaQuantidade:$("entradaQuantidade"),entradaObs:$("entradaObs"),registrarEntradaBtn:$("registrarEntradaBtn"),entradaMessage:$("entradaMessage"),entradasBody:$("entradasBody"),selecionarPastaBtn:$("selecionarPastaBtn"),pastaStatus:$("pastaStatus"),salvarUltimoReciboBtn:$("salvarUltimoReciboBtn"),
+      saidaAtelier:$("saidaAtelier"),saidaProduto:$("saidaProduto"),saidaQuantidade:$("saidaQuantidade"),saidaSubtotal:$("saidaSubtotal"),saidaEstoqueHint:$("saidaEstoqueHint"),adicionarItemBtn:$("adicionarItemBtn"),limparValeBtn:$("limparValeBtn"),saidaMessage:$("saidaMessage"),cartBody:$("cartBody"),cartTotal:$("cartTotal"),cartAtelierLabel:$("cartAtelierLabel"),finalizarSaidaBtn:$("finalizarSaidaBtn"),
+      filtroAtelier:$("filtroAtelier"),filtroDataInicio:$("filtroDataInicio"),filtroDataFim:$("filtroDataFim"),filtroProdutoBtn:$("filtroProdutoBtn"),filtroProdutoLista:$("filtroProdutoLista"),filtroCategoriaRelatorio:$("filtroCategoriaRelatorio"),limparFiltrosBtn:$("limparFiltrosBtn"),imprimirRelatorioBtn:$("imprimirRelatorioBtn"),recarregarRelatorioBtn:$("recarregarRelatorioBtn"),relatorioResumo:$("relatorioResumo"),relatorioBody:$("relatorioBody")
+    };
+
+    let currentUser=null,currentUserLevel="",currentUserName="";
+    let produtos=[],atelieres=[],saidas=[],entradas=[],cart=[],selectedProductIds=new Set(),lastReceipt=null,folderHandle=null;
+    let editingProductId=null,showInactive=false;
+
+    const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    const num=v=>Number(v||0).toLocaleString("pt-BR",{maximumFractionDigits:3});
+    const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    const escapeHtml=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    const isoDate=d=>{const x=d instanceof Date?d:new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;};
+    const brDateTime=v=>{const d=v?.toDate?v.toDate():new Date(v||Date.now());return d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});};
+    const showMessage=(el,text,type="info")=>{el.textContent=text;el.className=`message show ${type}`;};
+    const hideMessage=el=>{el.textContent="";el.className="message";};
+    const setLoading=flag=>els.mainPage.classList.toggle("loading",flag);
+
+    function initNav(){
+      if(!window.SistemaNavegacao)return;
+      window.SistemaNavegacao.init({
+        userLevel:currentUserLevel,userName:currentUserName,title:"Controle de produção FactorShoes",
+        onLogout:async()=>{try{await signOut(auth);}finally{localStorage.removeItem("userNivelAcesso");localStorage.removeItem("userName");window.location.href="login.html";}}
+      });
+    }
+
+    function redirectUnauthorized(){alert("Seu nível de acesso não permite abrir esta página.");window.location.replace("index.html");}
+
+    async function carregarAtelieres(){
+      try{
+        const snap=await getDocs(query(collection(db,"Usuario"),where("nivelAcesso","==","03")));
+        atelieres=snap.docs.map(d=>({id:d.id,nome:String(d.data().Nome||d.data().nome||d.id).trim()})).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR",{numeric:true}));
+        const options=atelieres.map(a=>`<option value="${escapeHtml(a.id)}">${escapeHtml(a.nome)}</option>`).join("");
+        els.saidaAtelier.innerHTML='<option value="">Selecione o ateliê</option>'+options;
+        els.filtroAtelier.innerHTML='<option value="">Todos</option>'+options;
+      }catch(err){console.error(err);els.saidaAtelier.innerHTML='<option value="">Erro ao carregar ateliês</option>';throw err;}
+    }
+
+    async function carregarProdutos(){
+      const snap=await getDocs(collection(db,PRODUTOS_COLLECTION));
+      produtos=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR",{numeric:true}));
+      renderProdutos();renderProdutoSelect();renderFiltrosProdutos();
+    }
+
+    function categorias(){return [...new Set(produtos.map(p=>String(p.categoria||"Sem categoria").trim()||"Sem categoria"))].sort((a,b)=>a.localeCompare(b,"pt-BR"));}
+    function renderFiltrosProdutos(){
+      const cats=categorias(),prevProd=els.filtroCategoriaProdutos.value,prevRel=els.filtroCategoriaRelatorio.value;
+      const opts='<option value="">Todas</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      els.filtroCategoriaProdutos.innerHTML=opts;els.filtroCategoriaRelatorio.innerHTML=opts;
+      if(cats.includes(prevProd))els.filtroCategoriaProdutos.value=prevProd;
+      if(cats.includes(prevRel))els.filtroCategoriaRelatorio.value=prevRel;
+      els.categoriasSugestoes.innerHTML=cats.filter(c=>c!=="Sem categoria").map(c=>`<option value="${escapeHtml(c)}"></option>`).join("");
+      const available=[...new Map([...produtos.map(p=>[p.id,p]),...saidas.flatMap(s=>(s.itens||[]).map(i=>[i.produtoId,{id:i.produtoId,nome:i.produtoNome}]))].filter(([id])=>id)).values()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
+      els.filtroProdutoLista.innerHTML='<label><input type="checkbox" id="filtroTodosProdutos" '+(!selectedProductIds.size?'checked':'')+'> Todos os produtos</label>'+available.map(p=>`<label><input type="checkbox" data-produto-checkbox="${escapeHtml(p.id)}" ${selectedProductIds.has(p.id)?'checked':''}> ${escapeHtml(p.nome)}</label>`).join("");
+      els.filtroProdutoBtn.textContent=selectedProductIds.size?`${selectedProductIds.size} produto(s) selecionado(s) ▾`:"Todos os produtos ▾";
+    }
+    function renderProdutoSelect(){
+      const ativos=produtos.filter(p=>p.ativo!==false&&Number(p.estoque||0)>0);
+      const previous=els.saidaProduto.value;
+      els.saidaProduto.innerHTML='<option value="">Selecione</option>'+ativos.map(p=>`<option value="${p.id}">${escapeHtml(p.nome)} — estoque ${num(p.estoque)} — ${money(p.valorVenda)}</option>`).join("");
+      if(ativos.some(p=>p.id===previous))els.saidaProduto.value=previous;
+      els.entradaProduto.innerHTML='<option value="">Selecione</option>'+produtos.filter(p=>p.ativo!==false).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)} (${num(p.estoque)} em estoque)</option>`).join("");
+      atualizarSubtotal();
+    }
+
+    function renderProdutos(){
+      const term=norm(els.buscaProduto.value);
+      const categoria=els.filtroCategoriaProdutos.value;const filtered=produtos.filter(p=>(showInactive||p.ativo!==false)&&(!term||norm(p.nome).includes(term))&&(!categoria||(p.categoria||"Sem categoria")===categoria));
+      if(!filtered.length){els.produtosBody.innerHTML='<tr><td colspan="7" class="empty">Nenhum produto encontrado.</td></tr>';}
+      else els.produtosBody.innerHTML=filtered.map(p=>{
+        const estoque=Number(p.estoque||0),ativo=p.ativo!==false;
+        const badge=!ativo?'<span class="badge badge-off">Inativo</span>':estoque<=0?'<span class="badge badge-low">Sem estoque</span>':'<span class="badge badge-ok">Ativo</span>';
+        return `<tr><td><strong>${escapeHtml(p.nome||"")}</strong></td><td>${escapeHtml(p.categoria||"Sem categoria")}</td><td class="money">${money(p.valorCompra)}</td><td class="money">${money(p.valorVenda)}</td><td class="money">${num(estoque)}</td><td>${badge}</td><td class="cell-actions"><button class="mini-btn mini-edit" data-edit="${p.id}">Editar</button><button class="mini-btn mini-print" data-entrada="${p.id}">Entrada</button><button class="mini-btn mini-off" data-toggle="${p.id}">${ativo?'Inativar':'Ativar'}</button></td></tr>`;
+      }).join("");
+      els.produtosBody.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editarProduto(b.dataset.edit)));
+      els.produtosBody.querySelectorAll("[data-entrada]").forEach(b=>b.addEventListener("click",()=>{els.entradaProduto.value=b.dataset.entrada;els.entradaQuantidade.focus();}));
+      els.produtosBody.querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleProduto(b.dataset.toggle)));
+      const ativos=produtos.filter(p=>p.ativo!==false);
+      els.statProdutos.textContent=num(ativos.length);
+      els.statEstoque.textContent=num(ativos.reduce((s,p)=>s+Number(p.estoque||0),0));
+      els.statCusto.textContent=money(ativos.reduce((s,p)=>s+Number(p.estoque||0)*Number(p.valorCompra||0),0));
+      els.statVenda.textContent=money(ativos.reduce((s,p)=>s+Number(p.estoque||0)*Number(p.valorVenda||0),0));
+    }
+
+    function editarProduto(id){
+      const p=produtos.find(x=>x.id===id);if(!p)return;
+      editingProductId=id;els.produtoFormTitle.textContent="Editar produto";els.produtoSalvarBtn.textContent="Salvar alterações";els.produtoCancelarBtn.hidden=false;
+      els.produtoNome.value=p.nome||"";els.produtoCategoria.value=p.categoria||"Sem categoria";els.produtoEstoque.disabled=true;els.produtoEstoque.title="Para aumentar o estoque, use Registrar entrada";els.produtoCompra.value=Number(p.valorCompra||0);els.produtoVenda.value=Number(p.valorVenda||0);els.produtoEstoque.value=Number(p.estoque||0);
+      hideMessage(els.produtoMessage);els.produtoNome.focus();window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function cancelarEdicao(){editingProductId=null;els.produtoForm.reset();els.produtoEstoque.disabled=false;els.produtoEstoque.title="";els.produtoFormTitle.textContent="Cadastrar produto";els.produtoSalvarBtn.textContent="Cadastrar produto";els.produtoCancelarBtn.hidden=true;hideMessage(els.produtoMessage);}
+
+    async function toggleProduto(id){
+      const p=produtos.find(x=>x.id===id);if(!p)return;
+      try{await updateDoc(doc(db,PRODUTOS_COLLECTION,id),{ativo:p.ativo===false,updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""});await carregarProdutos();}
+      catch(err){console.error(err);showMessage(els.produtoMessage,"Não foi possível alterar o status do produto.","error");}
+    }
+
+    els.produtoForm.addEventListener("submit",async e=>{
+      e.preventDefault();hideMessage(els.produtoMessage);
+      const nome=els.produtoNome.value.trim(),categoria=els.produtoCategoria.value.trim(),valorCompra=Number(els.produtoCompra.value),valorVenda=Number(els.produtoVenda.value),estoque=Number(els.produtoEstoque.value);
+      if(!nome||!categoria||![valorCompra,valorVenda,estoque].every(Number.isFinite)||valorCompra<0||valorVenda<0||estoque<0){showMessage(els.produtoMessage,"Preencha os dados do produto corretamente.","error");return;}
+      els.produtoSalvarBtn.disabled=true;
+      try{
+        const payload={nome,nomeBusca:norm(nome),categoria,valorCompra,valorVenda,ativo:true,updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""};
+        if(editingProductId){const antigo=produtos.find(p=>p.id===editingProductId);payload.ativo=antigo?.ativo!==false;await updateDoc(doc(db,PRODUTOS_COLLECTION,editingProductId),payload);showMessage(els.produtoMessage,"Produto atualizado com sucesso.","success");}
+        else{payload.estoque=estoque;payload.createdAt=serverTimestamp();payload.createdBy=currentUser?.email||"";await addDoc(collection(db,PRODUTOS_COLLECTION),payload);showMessage(els.produtoMessage,"Produto cadastrado com sucesso.","success");}
+        const msg=els.produtoMessage.textContent,tipo=els.produtoMessage.classList.contains("success")?"success":"info";cancelarEdicao();showMessage(els.produtoMessage,msg,tipo);await carregarProdutos();
+      }catch(err){console.error(err);showMessage(els.produtoMessage,"Erro ao salvar produto. Verifique sua conexão/permissão no Firebase.","error");}
+      finally{els.produtoSalvarBtn.disabled=false;}
+    });
+
+    function atualizarSubtotal(){
+      const p=produtos.find(x=>x.id===els.saidaProduto.value),q=Number(els.saidaQuantidade.value||0);
+      els.saidaSubtotal.value=money(p&&q>0?Number(p.valorVenda||0)*q:0);
+      els.saidaEstoqueHint.textContent=p?`Disponível: ${num(p.estoque)} | Valor de venda: ${money(p.valorVenda)}`:"";
+    }
+
+    function renderCart(){
+      if(!cart.length)els.cartBody.innerHTML='<tr><td colspan="5" class="empty">Nenhum produto adicionado.</td></tr>';
+      else els.cartBody.innerHTML=cart.map((i,idx)=>`<tr><td><strong>${escapeHtml(i.produtoNome)}</strong></td><td class="money">${num(i.quantidade)}</td><td class="money">${money(i.valorUnitario)}</td><td class="money"><strong>${money(i.subtotal)}</strong></td><td class="cell-actions"><button class="mini-btn mini-off" data-remove="${idx}">Remover</button></td></tr>`).join("");
+      els.cartBody.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(Number(b.dataset.remove),1);renderCart();}));
+      els.cartTotal.textContent=money(cart.reduce((s,i)=>s+i.subtotal,0));
+      const att=atelieres.find(a=>a.id===els.saidaAtelier.value);els.cartAtelierLabel.textContent=att?att.nome:"Nenhum ateliê selecionado";
+    }
+
+    function limparVale(){cart=[];els.saidaProduto.value="";els.saidaQuantidade.value="1";renderCart();atualizarSubtotal();hideMessage(els.saidaMessage);}
+
+    els.adicionarItemBtn.addEventListener("click",()=>{
+      hideMessage(els.saidaMessage);const p=produtos.find(x=>x.id===els.saidaProduto.value),q=Number(els.saidaQuantidade.value);
+      if(!p){showMessage(els.saidaMessage,"Selecione um produto.","error");return;}if(!Number.isFinite(q)||q<=0){showMessage(els.saidaMessage,"Informe uma quantidade válida.","error");return;}
+      const existing=cart.find(i=>i.produtoId===p.id),totalQtd=q+(existing?.quantidade||0);
+      if(totalQtd>Number(p.estoque||0)){showMessage(els.saidaMessage,`Estoque insuficiente. Disponível: ${num(p.estoque)}.`,"error");return;}
+      if(existing){existing.quantidade=totalQtd;existing.subtotal=existing.quantidade*existing.valorUnitario;}else cart.push({produtoId:p.id,produtoNome:p.nome,categoria:p.categoria||"Sem categoria",quantidade:q,valorUnitario:Number(p.valorVenda||0),valorCompraUnitario:Number(p.valorCompra||0),subtotal:q*Number(p.valorVenda||0)});
+      els.saidaProduto.value="";els.saidaQuantidade.value="1";renderCart();atualizarSubtotal();
+    });
+
+    function criarNumeroVale(id){const d=new Date();return `MAT-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${id.slice(0,6).toUpperCase()}`;}
+
+    async function finalizarSaida(){
+      hideMessage(els.saidaMessage);const att=atelieres.find(a=>a.id===els.saidaAtelier.value);
+      if(!att){showMessage(els.saidaMessage,"Selecione o ateliê que está recebendo o material.","error");return;}if(!cart.length){showMessage(els.saidaMessage,"Adicione pelo menos um produto ao vale.","error");return;}
+      const printWindow=window.open("","_blank");
+      els.finalizarSaidaBtn.disabled=true;
+      try{
+        const saidaRef=doc(collection(db,SAIDAS_COLLECTION)),numeroVale=criarNumeroVale(saidaRef.id),agora=new Date();
+        const result=await runTransaction(db,async transaction=>{
+          const refs=cart.map(i=>doc(db,PRODUTOS_COLLECTION,i.produtoId));
+          const snaps=[];for(const ref of refs)snaps.push(await transaction.get(ref));
+          const itens=cart.map((item,index)=>{
+            const snap=snaps[index];if(!snap.exists())throw new Error(`Produto não encontrado: ${item.produtoNome}`);
+            const p=snap.data(),estoqueAtual=Number(p.estoque||0);if(p.ativo===false)throw new Error(`${item.produtoNome} está inativo.`);if(estoqueAtual<item.quantidade)throw new Error(`Estoque insuficiente de ${item.produtoNome}. Disponível: ${num(estoqueAtual)}.`);
+            transaction.update(refs[index],{estoque:estoqueAtual-item.quantidade,updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""});
+            const valorUnitario=Number(p.valorVenda||item.valorUnitario||0),valorCompraUnitario=Number(p.valorCompra||item.valorCompraUnitario||0);
+            return {produtoId:item.produtoId,produtoNome:String(p.nome||item.produtoNome),categoria:String(p.categoria||"Sem categoria"),quantidade:item.quantidade,valorUnitario,valorCompraUnitario,subtotal:item.quantidade*valorUnitario,subtotalCusto:item.quantidade*valorCompraUnitario};
+          });
+          const totalVenda=itens.reduce((s,i)=>s+i.subtotal,0),totalCusto=itens.reduce((s,i)=>s+i.subtotalCusto,0),quantidadeTotal=itens.reduce((s,i)=>s+i.quantidade,0);
+          const registro={numeroVale,atelierId:att.id,atelierNome:att.nome,itens,totalVenda,totalCusto,quantidadeTotal,dataISO:isoDate(agora),createdAt:serverTimestamp(),createdAtMs:agora.getTime(),createdBy:currentUser?.email||"",createdByName:currentUserName||currentUser?.email||""};
+          transaction.set(saidaRef,registro);return {id:saidaRef.id,...registro,createdAt:agora};
+        });
+        showMessage(els.saidaMessage,`Saída ${result.numeroVale} registrada com sucesso.`,"success");
+        lastReceipt=result;els.salvarUltimoReciboBtn.disabled=false;cart=[];renderCart();await Promise.all([carregarProdutos(),carregarSaidas()]);
+        if(printWindow){printWindow.document.open();printWindow.document.write(getValeHtml(result));printWindow.document.close();}
+        else alert("O vale foi salvo, mas o navegador bloqueou a janela de impressão. Reimprima pela aba Relatório.");
+      }catch(err){console.error(err);if(printWindow)printWindow.close();showMessage(els.saidaMessage,err?.message||"Não foi possível registrar a saída.","error");}
+      finally{els.finalizarSaidaBtn.disabled=false;}
+    }
+
+    async function carregarSaidas(){
+      const snap=await getDocs(collection(db,SAIDAS_COLLECTION));
+      saidas=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>saidaTime(b)-saidaTime(a));renderFiltrosProdutos();renderRelatorio();
+    }
+    function saidaTime(s){if(s.createdAt?.toMillis)return s.createdAt.toMillis();return Number(s.createdAtMs||0);}
+    function categoriaItem(i){return i.categoria||produtos.find(p=>p.id===i.produtoId)?.categoria||"Sem categoria";}
+    function itensFiltrados(saida){const cat=els.filtroCategoriaRelatorio.value;return (saida.itens||[]).filter(i=>(!selectedProductIds.size||selectedProductIds.has(i.produtoId))&&(!cat||categoriaItem(i)===cat));}
+    function getFilteredSaidas(){
+      const att=els.filtroAtelier.value,ini=els.filtroDataInicio.value,fim=els.filtroDataFim.value,hasItemFilter=selectedProductIds.size>0||!!els.filtroCategoriaRelatorio.value;
+      return saidas.filter(s=>(!att||s.atelierId===att)&&(!ini||String(s.dataISO||"")>=ini)&&(!fim||String(s.dataISO||"")<=fim)&&(!hasItemFilter||itensFiltrados(s).length>0));
+    }
+    function renderRelatorio(){
+      const rows=getFilteredSaidas();
+      const items=rows.flatMap(s=>itensFiltrados(s)),total=items.reduce((sum,i)=>sum+Number(i.subtotal||0),0),qtd=items.reduce((sum,i)=>sum+Number(i.quantidade||0),0);
+      els.relatorioResumo.textContent=`${rows.length} saída(s) • ${num(qtd)} item(ns) • ${money(total)} em produtos filtrados`;
+      if(!rows.length){els.relatorioBody.innerHTML='<tr><td colspan="8" class="empty">Nenhuma saída encontrada para os filtros informados.</td></tr>';return;}
+      els.relatorioBody.innerHTML=rows.map(s=>{const filtered=itensFiltrados(s),itens=filtered.map(i=>`${escapeHtml(i.produtoNome)} (${num(i.quantidade)})`).join("<br>");const subtotal=filtered.reduce((n,i)=>n+Number(i.subtotal||0),0);return `<tr><td>${escapeHtml(brDateTime(s.createdAt||s.createdAtMs))}</td><td><strong>${escapeHtml(s.numeroVale||s.id)}</strong></td><td>${escapeHtml(s.atelierNome||"")}</td><td>${itens}</td><td class="money">${num(filtered.reduce((x,i)=>x+Number(i.quantidade||0),0))}</td><td class="money"><strong>${money(subtotal)}</strong></td><td>${escapeHtml(s.createdByName||s.createdBy||"")}</td><td class="cell-actions"><button class="mini-btn mini-print" data-print="${escapeHtml(s.id)}">Imprimir</button><button class="mini-btn mini-edit" data-save="${escapeHtml(s.id)}">Salvar recibo</button></td></tr>`;}).join("");
+      els.relatorioBody.querySelectorAll("[data-print]").forEach(b=>b.addEventListener("click",()=>{const s=saidas.find(x=>x.id===b.dataset.print);if(s)abrirImpressao(getValeHtml(s));}));
+      els.relatorioBody.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const s=saidas.find(x=>x.id===b.dataset.save);if(s)salvarRecibo(s);}));
+    }
+
+    function getValeHtml(saida){
+      const itens=saida.itens||[],data=brDateTime(saida.createdAt||saida.createdAtMs),numero=saida.numeroVale||saida.id;
+      const via=(titulo)=>`<section class="via"><div class="head"><div><h1>FACTOR SHOES</h1><p>Vale de materiais para ateliê</p></div><div class="via-name">${titulo}</div></div><div class="meta"><div><b>Vale:</b> ${escapeHtml(numero)}</div><div><b>Data:</b> ${escapeHtml(data)}</div><div><b>Ateliê:</b> ${escapeHtml(saida.atelierNome||"")}</div><div><b>Lançado por:</b> ${escapeHtml(saida.createdByName||saida.createdBy||"")}</div></div><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th></tr></thead><tbody>${itens.map(i=>`<tr><td>${escapeHtml(i.produtoNome)}</td><td class="num">${num(i.quantidade)}</td><td class="num">${money(i.valorUnitario)}</td><td class="num">${money(i.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3"><b>Total do vale</b></td><td class="num"><b>${money(saida.totalVenda)}</b></td></tr></tfoot></table><div class="assinatura"><div><span></span><p>Responsável Factor</p></div><div><span></span><p>Assinatura do ateliê</p></div></div></section>`;
+      return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(numero)}</title><style>@page{size:A4 portrait;margin:7mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#111}.via{height:138mm;border:1px solid #333;padding:6mm;position:relative;page-break-inside:avoid}.via+.via{margin-top:4mm}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #222;padding-bottom:3mm;margin-bottom:3mm}.head h1{font-size:17px;margin:0}.head p{font-size:11px;margin:2px 0 0}.via-name{font-size:12px;font-weight:700;border:1px solid #555;padding:4px 8px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:2mm 5mm;font-size:11px;margin-bottom:3mm}table{width:100%;border-collapse:collapse;font-size:10.5px}th,td{border:1px solid #666;padding:2.4mm}th{background:#eee;text-align:left}.num{text-align:right}.assinatura{position:absolute;left:6mm;right:6mm;bottom:6mm;display:grid;grid-template-columns:1fr 1fr;gap:18mm}.assinatura span{display:block;border-top:1px solid #222}.assinatura p{text-align:center;margin:2mm 0 0;font-size:10px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${via("1ª VIA - FACTOR")}${via("2ª VIA - ATELIÊ")}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
+    }
+
+    function getRelatorioHtml(rows){
+      const total=rows.reduce((s,r)=>s+itensFiltrados(r).reduce((n,i)=>n+Number(i.subtotal||0),0),0);
+      const f=[];
+      if(els.filtroAtelier.value){const a=atelieres.find(x=>x.id===els.filtroAtelier.value);if(a)f.push(`Ateliê: ${a.nome}`);}
+      if(els.filtroDataInicio.value)f.push(`De: ${els.filtroDataInicio.value.split("-").reverse().join("/")}`);
+      if(els.filtroDataFim.value)f.push(`Até: ${els.filtroDataFim.value.split("-").reverse().join("/")}`);
+      if(selectedProductIds.size)f.push(`Produtos selecionados: ${selectedProductIds.size}`);
+      if(els.filtroCategoriaRelatorio.value)f.push(`Categoria: ${els.filtroCategoriaRelatorio.value}`);
+
+      const mapa=new Map();
+      rows.forEach(saida=>itensFiltrados(saida).forEach(item=>{
+        const key=String(item.produtoId||item.produtoNome||"");
+        if(!mapa.has(key))mapa.set(key,{nome:item.produtoNome||"Produto",quantidade:0,total:0,valores:new Set(),ateliers:new Set()});
+        const x=mapa.get(key);x.quantidade+=Number(item.quantidade||0);x.total+=Number(item.subtotal||0);x.valores.add(Number(item.valorUnitario||0));if(saida.atelierNome)x.ateliers.add(saida.atelierNome);
+      }));
+      const produtosRelatorio=Array.from(mapa.values()).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR",{numeric:true}));
+      const qtd=produtosRelatorio.reduce((s,p)=>s+p.quantidade,0);
+      return `<!doctype html><html><head><meta charset="utf-8"><title>Relatório de produtos vendidos</title><style>@page{size:A4 portrait;margin:9mm}body{font-family:Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 3px}p{font-size:10px;margin:0 0 10px}.summary{display:flex;gap:18px;font-size:11px;margin:8px 0 12px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;font-size:9.5px}th,td{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}.num{text-align:right}.nowrap{white-space:nowrap}</style></head><body><h1>Factor Shoes - Produtos vendidos aos ateliês</h1><p>${escapeHtml(f.join(" • ")||"Todos os lançamentos")}</p><div class="summary"><b>Vales: ${rows.length}</b><b>Produtos diferentes: ${produtosRelatorio.length}</b><b>Quantidade total: ${num(qtd)}</b><b>Total vendido: ${money(total)}</b></div><table><thead><tr><th>Produto</th><th>Ateliê(s)</th><th class="num">Quantidade</th><th class="num">Valor unitário</th><th class="num">Total vendido</th></tr></thead><tbody>${produtosRelatorio.map(p=>`<tr><td>${escapeHtml(p.nome)}</td><td>${escapeHtml(Array.from(p.ateliers).sort((a,b)=>a.localeCompare(b,"pt-BR")).join(", "))}</td><td class="num">${num(p.quantidade)}</td><td class="num">${p.valores.size===1?money(Array.from(p.valores)[0]):"Valores variados"}</td><td class="num"><b>${money(p.total)}</b></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2"><b>Total</b></td><td class="num"><b>${num(qtd)}</b></td><td></td><td class="num"><b>${money(total)}</b></td></tr></tfoot></table><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
+    }
+    function abrirImpressao(html){const w=window.open("","_blank");if(!w){alert("O navegador bloqueou a janela de impressão.");return;}w.document.open();w.document.write(html);w.document.close();}
+
+    async function carregarEntradas(){
+      const snap=await getDocs(collection(db,ENTRADAS_COLLECTION));
+      entradas=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>Number(b.createdAtMs||0)-Number(a.createdAtMs||0));
+      els.entradasBody.innerHTML=entradas.length?entradas.slice(0,35).map(e=>`<tr><td>${escapeHtml(brDateTime(e.createdAt||e.createdAtMs))}</td><td>${escapeHtml(e.produtoNome)}</td><td>${escapeHtml(e.categoria||"Sem categoria")}</td><td class="money">${num(e.quantidade)}</td><td>${escapeHtml(e.observacao||"")}</td><td>${escapeHtml(e.createdByName||e.createdBy||"")}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">Nenhuma entrada registrada.</td></tr>';
+    }
+    els.entradaForm.addEventListener("submit",async e=>{
+      e.preventDefault();hideMessage(els.entradaMessage);const id=els.entradaProduto.value,q=Number(els.entradaQuantidade.value),obs=els.entradaObs.value.trim();
+      if(!id||!Number.isFinite(q)||q<=0||Math.round(q*1000)!==q*1000){showMessage(els.entradaMessage,"Selecione um produto e quantidade válida (até 3 casas decimais).","error");return;}
+      els.registrarEntradaBtn.disabled=true;
+      try{
+        const ref=doc(db,PRODUTOS_COLLECTION,id),entryRef=doc(collection(db,ENTRADAS_COLLECTION)),agora=new Date();
+        await runTransaction(db,async tx=>{
+          const snap=await tx.get(ref);if(!snap.exists())throw new Error("Produto não encontrado.");const p=snap.data();if(p.ativo===false)throw new Error("Produto inativo.");
+          const antes=Number(p.estoque||0),depois=Math.round((antes+q)*1000)/1000;
+          tx.update(ref,{estoque:depois,updatedAt:serverTimestamp(),updatedBy:currentUser.email});
+          tx.set(entryRef,{produtoId:id,produtoNome:p.nome,categoria:p.categoria||"Sem categoria",quantidade:q,estoqueAnterior:antes,estoquePosterior:depois,observacao:obs,createdAt:serverTimestamp(),createdAtMs:agora.getTime(),createdBy:currentUser.email,createdByName:currentUserName});
+        });
+        els.entradaForm.reset();showMessage(els.entradaMessage,"Entrada registrada e estoque atualizado com sucesso.","success");await Promise.all([carregarProdutos(),carregarEntradas()]);
+      }catch(err){console.error(err);showMessage(els.entradaMessage,err.message||"Não foi possível registrar a entrada.","error");}
+      finally{els.registrarEntradaBtn.disabled=false;}
+    });
+
+    // Os handles de diretório são guardados localmente no IndexedDB deste navegador.
+    function abrirBancoPasta(){return new Promise((resolve,reject)=>{const req=indexedDB.open("factorMateriaisPastas",1);req.onupgradeneeded=()=>req.result.createObjectStore("preferencias");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+    async function gravarPasta(handle){const dbLocal=await abrirBancoPasta();await new Promise((ok,err)=>{const tx=dbLocal.transaction("preferencias","readwrite");tx.objectStore("preferencias").put(handle,"recibos");tx.oncomplete=ok;tx.onerror=()=>err(tx.error);});dbLocal.close();}
+    async function lerPasta(){try{const dbLocal=await abrirBancoPasta();const handle=await new Promise((ok,err)=>{const req=dbLocal.transaction("preferencias").objectStore("preferencias").get("recibos");req.onsuccess=()=>ok(req.result);req.onerror=()=>err(req.error);});dbLocal.close();return handle||null;}catch(e){console.warn("Preferência de pasta indisponível",e);return null;}}
+    function atualizarPasta(){els.pastaStatus.textContent=folderHandle?`Pasta padrão: ${folderHandle.name} (a autorização poderá ser solicitada novamente).`:"Pasta não selecionada. O PDF será baixado pela pasta padrão do navegador.";}
+    els.selecionarPastaBtn.addEventListener("click",async()=>{
+      if(!window.showDirectoryPicker){alert("A seleção de pasta exige Edge ou Chrome compatível em contexto seguro. Sem isso, os recibos serão baixados normalmente.");return;}
+      try{const handle=await window.showDirectoryPicker({mode:"readwrite",id:"factor-recibos"});folderHandle=handle;try{await gravarPasta(handle);}catch(e){console.warn(e);alert("Pasta escolhida, mas o navegador não conseguiu memorizar a preferência.");}atualizarPasta();}
+      catch(err){if(err.name!=="AbortError")alert("Não foi possível selecionar a pasta: "+err.message);}
+    });
+    async function salvarRecibo(saida){
+      if(!window.jspdf?.jsPDF){alert("Biblioteca de PDF indisponível. Verifique sua conexão e tente novamente.");return;}
+      const pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+      const margin=11,topYs=[12,153],width=188;
+      const drawCopy=(start,titulo,items)=>{
+        const size=items.length>13?8:9,step=items.length>13?5:6;
+        pdf.setDrawColor(90);pdf.rect(margin,start,width,132);
+        pdf.setFont("helvetica","bold");pdf.setFontSize(14);pdf.text("FACTOR SHOES",margin+5,start+9);
+        pdf.setFontSize(9);pdf.text(titulo,margin+width-5,start+9,{align:"right"});
+        pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.text("Vale de materiais para ateliê",margin+5,start+15);
+        pdf.line(margin+5,start+19,margin+width-5,start+19);
+        const wrap=(t,n)=>pdf.splitTextToSize(String(t||""),n)[0]||"";
+        pdf.text(`Vale: ${wrap(saida.numeroVale||saida.id,80)}`,margin+5,start+26);
+        pdf.text(`Data: ${brDateTime(saida.createdAt||saida.createdAtMs)}`,margin+105,start+26);
+        pdf.text(`Ateliê: ${wrap(saida.atelierNome,90)}`,margin+5,start+33);
+        pdf.text(`Responsável: ${wrap(saida.createdByName||saida.createdBy,70)}`,margin+105,start+33);
+        pdf.setFont("helvetica","bold");pdf.text("Produto",margin+5,start+41);pdf.text("Qtd.",margin+123,start+41,{align:"right"});pdf.text("Unit.",margin+151,start+41,{align:"right"});pdf.text("Total",margin+183,start+41,{align:"right"});
+        pdf.line(margin+5,start+44,margin+183,start+44);
+        pdf.setFont("helvetica","normal");pdf.setFontSize(size);
+        let y=start+50;items.forEach(i=>{pdf.text(wrap(i.produtoNome,110),margin+5,y);pdf.text(num(i.quantidade),margin+123,y,{align:"right"});pdf.text(money(i.valorUnitario),margin+151,y,{align:"right"});pdf.text(money(i.subtotal),margin+183,y,{align:"right"});y+=step;});
+        pdf.setFont("helvetica","bold");pdf.setFontSize(10);pdf.text(`TOTAL: ${money(saida.totalVenda)}`,margin+183,start+106,{align:"right"});
+        pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.line(margin+8,start+119,margin+82,start+119);pdf.line(margin+103,start+119,margin+177,start+119);pdf.text("Responsável Factor",margin+45,start+124,{align:"center"});pdf.text("Assinatura do ateliê",margin+140,start+124,{align:"center"});
+      };
+      // Valem as duas vias em uma página; se houver muitos itens, continua em páginas seguintes.
+      const itens=saida.itens||[];for(let ix=0;ix<Math.max(1,Math.ceil(itens.length/9));ix++){
+        if(ix)pdf.addPage();const chunk=itens.slice(ix*9,(ix+1)*9);
+        drawCopy(topYs[0],`1ª VIA - FACTOR${ix?' (continuação)':''}`,chunk);
+        drawCopy(topYs[1],`2ª VIA - ATELIÊ${ix?' (continuação)':''}`,chunk);
+      }
+      const safe=String(saida.numeroVale||saida.id).replace(/[^a-zA-Z0-9_-]/g,"_");const filename=`Recibo_${safe}.pdf`;
+      try{
+        if(folderHandle&&window.showDirectoryPicker){
+          let perm=await folderHandle.queryPermission({mode:"readwrite"});if(perm!=="granted")perm=await folderHandle.requestPermission({mode:"readwrite"});
+          if(perm!=="granted"){alert("A pasta não foi autorizada. Escolha a pasta novamente ou utilize o download.");return;}
+          const file=await folderHandle.getFileHandle(filename,{create:true});const stream=await file.createWritable();await stream.write(pdf.output("blob"));await stream.close();alert(`Recibo salvo em ${folderHandle.name}/${filename}`);
+        }else{pdf.save(filename);alert("PDF gerado. Confira a pasta de downloads do navegador.");}
+      }catch(err){console.error(err);alert("Não foi possível salvar o recibo: "+err.message);}
+    }
+    els.salvarUltimoReciboBtn.addEventListener("click",()=>{if(lastReceipt)salvarRecibo(lastReceipt);});
+    lerPasta().then(handle=>{folderHandle=handle;atualizarPasta();});
+    els.filtroProdutoBtn.addEventListener("click",()=>{els.filtroProdutoLista.hidden=!els.filtroProdutoLista.hidden;els.filtroProdutoBtn.setAttribute("aria-expanded",String(!els.filtroProdutoLista.hidden));});
+    els.filtroProdutoLista.addEventListener("change",e=>{
+      if(e.target.id==="filtroTodosProdutos")selectedProductIds.clear();
+      else if(e.target.matches("[data-produto-checkbox]")){const id=e.target.dataset.produtoCheckbox;if(e.target.checked)selectedProductIds.add(id);else selectedProductIds.delete(id);}
+      renderFiltrosProdutos();renderRelatorio();
+    });
+    document.addEventListener("click",e=>{if(!document.getElementById("produtosMulti").contains(e.target))els.filtroProdutoLista.hidden=true;});
+    document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===`tab-${btn.dataset.tab}`));if(btn.dataset.tab==="relatorio")renderRelatorio();}));
+    els.produtoCancelarBtn.addEventListener("click",cancelarEdicao);els.buscaProduto.addEventListener("input",renderProdutos);els.filtroCategoriaProdutos.addEventListener("change",renderProdutos);els.mostrarInativosBtn.addEventListener("click",()=>{showInactive=!showInactive;els.mostrarInativosBtn.textContent=showInactive?"Ocultar inativos":"Mostrar inativos";renderProdutos();});els.recarregarProdutosBtn.addEventListener("click",()=>carregarProdutos().catch(console.error));
+    els.saidaProduto.addEventListener("change",atualizarSubtotal);els.saidaQuantidade.addEventListener("input",atualizarSubtotal);els.saidaAtelier.addEventListener("change",renderCart);els.limparValeBtn.addEventListener("click",limparVale);els.finalizarSaidaBtn.addEventListener("click",finalizarSaida);
+    [els.filtroAtelier,els.filtroDataInicio,els.filtroDataFim,els.filtroCategoriaRelatorio].forEach(el=>el.addEventListener("change",renderRelatorio));els.limparFiltrosBtn.addEventListener("click",()=>{els.filtroAtelier.value="";els.filtroDataInicio.value="";els.filtroDataFim.value="";selectedProductIds.clear();els.filtroCategoriaRelatorio.value="";renderFiltrosProdutos();renderRelatorio();});els.imprimirRelatorioBtn.addEventListener("click",()=>{const rows=getFilteredSaidas();if(!rows.length){alert("Não há saídas para imprimir com os filtros atuais.");return;}abrirImpressao(getRelatorioHtml(rows));});els.recarregarRelatorioBtn.addEventListener("click",()=>carregarSaidas().catch(console.error));
+
+    onAuthStateChanged(auth,async user=>{
+      if(!user){window.location.replace("login.html");return;}
+      currentUser=user;
+      try{
+        const userSnap=await getDoc(doc(db,"Usuario",user.email));if(!userSnap.exists()){redirectUnauthorized();return;}
+        const data=userSnap.data();currentUserLevel=String(data.nivelAcesso||"");currentUserName=data.Nome||data.nome||user.email||"Usuário";
+        if(!ACCESS_LEVELS.has(currentUserLevel)){redirectUnauthorized();return;}
+        localStorage.setItem("userNivelAcesso",currentUserLevel);localStorage.setItem("userName",currentUserName);initNav();
+        setLoading(true);
+        const tarefas=[
+          {nome:"Cadastro de ateliês (Usuario)",fn:carregarAtelieres},
+          {nome:"Produtos (materiaisAtelierProdutos)",fn:carregarProdutos},
+          {nome:"Saídas (materiaisAtelierSaidas)",fn:carregarSaidas},
+          {nome:"Histórico de entradas (materiaisAtelierEntradas)",fn:carregarEntradas}
+        ];
+        const resultados=await Promise.allSettled(tarefas.map(t=>t.fn()));
+        const falhas=resultados.flatMap((r,i)=>r.status==="rejected"?[{nome:tarefas[i].nome,erro:r.reason}]:[]);
+        falhas.forEach(f=>console.error("Falha ao carregar "+f.nome,f.erro));
+        if(falhas.length){
+          els.firebaseStatus.style.display="block";
+          const perm=falhas.some(f=>f.erro?.code==="permission-denied"||String(f.erro?.message||"").includes("insufficient permissions"));
+          els.firebaseStatus.textContent="Não foi possível acessar: "+falhas.map(f=>f.nome).join(", ")+".\n"+
+            (perm?"O Firebase recusou permissão. Publique o arquivo de regras atualizado (que inclui materiaisAtelierEntradas) em Firestore Database > Regras. Depois atualize esta página.":"Confira o Console do navegador e a conexão com o Firebase.");
+          if(falhas.some(f=>f.nome.startsWith("Histórico de entradas"))){
+            els.entradasBody.innerHTML='<tr><td colspan="6" class="empty">Histórico indisponível: confira as permissões da coleção materiaisAtelierEntradas.</td></tr>';
+            els.registrarEntradaBtn.disabled=true;
+            showMessage(els.entradaMessage,"Entrada desativada até a coleção materiaisAtelierEntradas ter permissão de acesso.","error");
+          }
+          if(falhas.some(f=>f.nome.startsWith("Produtos"))){
+            els.produtosBody.innerHTML='<tr><td colspan="7" class="empty">Sem permissão para consultar produtos.</td></tr>';
+            els.produtoSalvarBtn.disabled=true;els.finalizarSaidaBtn.disabled=true;
+          }
+          if(falhas.some(f=>f.nome.startsWith("Saídas")))els.relatorioBody.innerHTML='<tr><td colspan="8" class="empty">Sem permissão para consultar saídas.</td></tr>';
+        }else{els.firebaseStatus.style.display="none";}
+        renderCart();
+      }catch(err){console.error("Falha de autenticação/inicialização",err);els.firebaseStatus.style.display="block";els.firebaseStatus.textContent="Erro na inicialização: "+(err?.message||"verifique autenticação e regras do Firebase.");}
+      finally{setLoading(false);}
+    });
+  </script>
+</body>
+</html>
