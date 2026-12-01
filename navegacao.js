@@ -70,6 +70,7 @@
     { group: 'Fábrica', name: 'Talonagem', href: 'talonagem.html', levels: ['04', '07'] },
     { group: 'Fábrica', name: 'Montagem', href: 'montagem.html', levels: ['05', '07'] },
     { group: 'Fábrica', name: 'Material atelier', href: 'materiaisatt.html', levels: ['06', '07'] },
+   { group: 'Fábrica', name: 'CheckList', href: 'checklist.html', levels: ['06', '07'] },
 
     //Backup
     { group: 'Backup', name: 'Backup', href: 'migracaotaloes.html', levels: ['07'] },
