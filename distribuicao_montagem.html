@@ -15,7 +15,7 @@
 <main>
 <section class="card">
   <h2 class="page-title">Distribuição de Montagem</h2>
-  <p class="page-subtitle">Leia o PDF de corte, confira os modelos e pares por linha, ajuste se necessário e salve na coleção <strong>Distribuicao</strong> usando a data de corte como documento. As datas previstas são calculadas automaticamente pela data de corte.</p>
+  <p class="page-subtitle" id="pageSubtitle">Leia o PDF de corte, confira os modelos e pares por linha, ajuste se necessário e salve na coleção <strong>Distribuicao</strong> usando a data de corte como documento. As datas previstas são calculadas automaticamente pela data de corte.</p>
   <div class="grid" id="creationGrid">
     <div class="form-group">
       <label for="pdfFileInput">PDF de Corte</label>
@@ -66,7 +66,7 @@
 <section id="editorCard" class="card hidden">
   <details class="editor-details" id="editorDetails">
     <summary>
-      <span>Conferência, edição e adição de modelos</span>
+      <span id="editorTitle">Conferência, edição e adição de modelos</span>
       <span class="editor-summary-hint">Clique para abrir ou fechar</span>
     </summary>
     <div class="editor-content">
@@ -92,7 +92,7 @@
           <tbody id="editorTableBody"></tbody>
         </table>
       </div>
-      <p class="mini-help" style="margin-top:10px">Quando alterar o total de pares manualmente, as remessas originais continuam salvas apenas como referência de origem do PDF.</p>
+      <p class="mini-help" id="editorHelp" style="margin-top:10px">Quando alterar o total de pares manualmente, as remessas originais continuam salvas apenas como referência de origem do PDF.</p>
     </div>
   </details>
 </section>
@@ -161,8 +161,7 @@ function onlyDigits(v){return String(v??"").replace(/\D/g,"")}
 function parsePdfNumber(v){const s=onlyDigits(v);return s?Number(s):0}
 function isNumberToken(v){return /^\d{1,3}([.,]\d{3})*$|^\d+$/.test(String(v||"").trim())}
 function isModelToken(v){return /^\d{2,4}$/.test(String(v||"").trim())}
-// Adm-Rem pode ter um ou dois dígitos antes do hífen (ex.: 5-2920400 e 56-2919420).
-function isRemessaToken(v){return /^\d{1,2}-\d{6,}$/.test(String(v||"").trim())}
+function isRemessaToken(v){return /^\d{2}-\d{6,}$/.test(String(v||"").trim())}
 function isDateToken(v){return /^\d{2}\/\d{2}\/\d{4}$/.test(String(v||"").trim())}
 function formatNumber(n){return Number(n||0).toLocaleString("pt-BR",{maximumFractionDigits:0})}
 function pad2(v){return String(v).padStart(2,"0")}
@@ -439,22 +438,22 @@ function renderEditor(){
     const remessas=item.remessas||[];
     const remessasHtml=remessas.length?`<div class="remessa-list"><details><summary>${remessas.length} remessa(s)</summary><div>${remessas.map(r=>`${escapeHtml(r.remessa)} • ${formatNumber(r.pares)} pares${r.lote?` • lote ${escapeHtml(r.lote)}`:""}`).join("<br>")}</div></details></div>`:"<span class='tag'>manual/sem remessa</span>";
     return `<tr data-index="${index}">
-      <td><input class="small-input edit-linha" type="text" value="${escapeHtml(item.linha)}" ${disabledAttr} /></td>
-      <td><input class="small-input edit-modelo" type="text" value="${escapeHtml(item.modelo)}" ${disabledAttr} /></td>
-      <td><input class="small-input edit-pares" type="number" min="0" step="1" value="${Number(item.pares||0)}" ${disabledAttr} /></td>
+      <td>${currentUserCanEdit?`<input class="small-input edit-linha" type="text" value="${escapeHtml(item.linha)}" />`:escapeHtml(item.linha)}</td>
+      <td>${currentUserCanEdit?`<input class="small-input edit-modelo" type="text" value="${escapeHtml(item.modelo)}" />`:escapeHtml(item.modelo)}</td>
+      <td>${currentUserCanEdit?`<input class="small-input edit-pares" type="number" min="0" step="1" value="${Number(item.pares||0)}" />`:formatNumber(item.pares||0)}</td>
       <td class="cell-left">${remessasHtml}</td>
       <td class="${currentUserCanEdit?"":"hidden"}"><button class="btn btn-danger btn-remove-row" type="button">Remover</button></td>
     </tr>`;
   }).join("");
-  editorTableBody.querySelectorAll("input").forEach(input=>input.addEventListener("change",syncEditorRows));
+  if(currentUserCanEdit)editorTableBody.querySelectorAll("input").forEach(input=>input.addEventListener("change",syncEditorRows));
   editorTableBody.querySelectorAll(".btn-remove-row").forEach(btn=>btn.addEventListener("click",e=>{const tr=e.target.closest("tr");const index=Number(tr.dataset.index);currentDistribution.itens.splice(index,1);rebuildLinesFromItems();renderAll();}));
-  tableInfoPanel.textContent=`${formatNumber(currentDistribution.itens.length)} modelo(s) carregado(s). Confira os pares antes de salvar.`;
+  tableInfoPanel.textContent=currentUserCanEdit?`${formatNumber(currentDistribution.itens.length)} modelo(s) carregado(s). Confira os pares antes de salvar.`:`${formatNumber(currentDistribution.itens.length)} modelo(s) carregado(s). Consulta somente leitura.`;
   viewerWarning.classList.toggle("hidden",currentUserCanEdit);
   saveButton.disabled=!currentUserCanEdit||!currentDistribution.itens.length;
   editorCard.classList.remove("hidden");
 }
 function syncEditorRows(){
-  if(!currentDistribution)return;
+  if(!currentUserCanEdit||!currentDistribution)return;
   currentDistribution.itens=[...editorTableBody.querySelectorAll("tr")].map((tr,i)=>({
     linha:normalizeKey(tr.querySelector(".edit-linha").value),
     modelo:normalizeKey(tr.querySelector(".edit-modelo").value),
@@ -584,6 +583,7 @@ async function openDistributionsModal(){
 function clearPage(){pdfFileInput.value="";dataCorteInput.value="";dataCorteProgramadaInput.value="";dataCosturaInput.value="";dataEmbarqueInput.value="";currentDistribution=null;clearMessage();hideResults()}
 function addRow(){if(!currentUserCanEdit){showMessage("Seu nível de acesso não permite adicionar modelos.","warning");return}addLinhaInput.value="";addModeloInput.value="";addParesInput.value="";addModalBackdrop.classList.add("show");setTimeout(()=>addLinhaInput.focus(),50)}
 function confirmAddRow(){
+  if(!currentUserCanEdit){showMessage("Seu nível de acesso permite somente consulta.","warning");return}
   const linha=normalizeKey(addLinhaInput.value),modelo=normalizeKey(addModeloInput.value),pares=Number(addParesInput.value||0);
   if(!linha||!modelo||!pares){showMessage("Informe linha, modelo e pares para adicionar.","error");return}
   if(!currentDistribution){currentDistribution={arquivoOrigem:"manual",dataCorte:isoToDocId(dataCorteInput.value),dataCorteISO:dataCorteInput.value,linhas:{},itens:[],totalPares:0,totalModelos:0,totalRemessas:0}}
@@ -597,6 +597,9 @@ function setPermissionUI(){
   currentUserCanView=VIEW_ACCESS_LEVELS.has(currentUserLevel);
   if(!currentUserCanView){redirectUnauthorized();return}
   creationGrid.classList.toggle("hidden",!currentUserCanEdit);
+  $("pageSubtitle").textContent=currentUserCanEdit?"Leia o PDF de corte, confira os modelos e pares por linha e salve a distribuição.":"Consulte distribuições de montagem já salvas, visualize os modelos, pares e remessas e imprima quando necessário. Seu acesso é somente leitura.";
+  $("editorTitle").textContent=currentUserCanEdit?"Conferência, edição e adição de modelos":"Itens da distribuição (somente consulta)";
+  $("editorHelp").classList.toggle("hidden",!currentUserCanEdit);
   readPdfButton.classList.toggle("hidden",!currentUserCanEdit);
   saveButton.classList.toggle("hidden",!currentUserCanEdit);
   addRowButton.classList.toggle("hidden",!currentUserCanEdit);
