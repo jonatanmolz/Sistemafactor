@@ -66,9 +66,11 @@
           <form id="produtoForm">
             <div class="form-grid">
               <div class="span-2">
-                <label for="produtoNome">Produto</label>
-                <input id="produtoNome" maxlength="120" required placeholder="Ex.: Cola, linha, agulha...">
+                <label for="produtoNome">Material</label>
+                <input id="produtoNome" maxlength="120" required placeholder="Ex.: Linha de costura, cola, agulha...">
               </div>
+              <div><label for="produtoCor">Cor</label><input id="produtoCor" maxlength="80" placeholder="Ex.: Preto, branco, natural"></div>
+              <div><label for="produtoUnidade">Unidade de medida</label><select id="produtoUnidade" required><option value="unidade">Unidade (un)</option><option value="kg">Quilos (kg)</option><option value="metro">Metros (m)</option></select></div>
               <div class="span-2"><label for="produtoCategoria">Categoria</label><input id="produtoCategoria" list="categoriasSugestoes" maxlength="90" placeholder="Ex.: Linhas, colas, agulhas" required><datalist id="categoriasSugestoes"></datalist></div>
               <div>
                 <label for="produtoCompra">Valor de compra</label>
@@ -80,7 +82,7 @@
               </div>
               <div class="span-2">
                 <label for="produtoEstoque">Estoque inicial (somente no cadastro)</label>
-                <input id="produtoEstoque" type="number" min="0" step="0.001" required placeholder="0">
+                <input id="produtoEstoque" type="number" min="0" step="1" required placeholder="0">
               </div>
             </div>
             <div class="actions">
@@ -103,14 +105,14 @@
           </div>
           <div class="stats" style="margin-top:12px">
             <div class="stat"><small>Produtos ativos</small><strong id="statProdutos">0</strong></div>
-            <div class="stat"><small>Itens em estoque</small><strong id="statEstoque">0</strong></div>
+            <div class="stat"><small>Estoque por medida</small><strong id="statEstoque">0</strong></div>
             <div class="stat"><small>Custo do estoque</small><strong id="statCusto">R$ 0,00</strong></div>
             <div class="stat"><small>Venda do estoque</small><strong id="statVenda">R$ 0,00</strong></div>
           </div>
           <div class="table-wrap tall">
             <table>
-              <thead><tr><th>Produto</th><th>Categoria</th><th class="money">Compra</th><th class="money">Venda</th><th class="money">Estoque</th><th>Status</th><th></th></tr></thead>
-              <tbody id="produtosBody"><tr><td colspan="7" class="empty">Carregando...</td></tr></tbody>
+              <thead><tr><th>Material</th><th>Cor</th><th>Categoria</th><th>Unidade</th><th class="money">Compra</th><th class="money">Venda</th><th class="money">Estoque</th><th>Status</th><th></th></tr></thead>
+              <tbody id="produtosBody"><tr><td colspan="9" class="empty">Carregando...</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -119,7 +121,7 @@
         <div class="card-title-row"><h2>Entrada de produtos no estoque</h2><span class="muted">Cada entrada fica registrada no histórico.</span></div>
         <form id="entradaForm" class="form-grid">
           <div><label for="entradaProduto">Produto</label><select id="entradaProduto" required><option value="">Selecione</option></select></div>
-          <div><label for="entradaQuantidade">Quantidade recebida</label><input id="entradaQuantidade" type="number" min="0.001" step="0.001" required></div>
+          <div><label for="entradaQuantidade">Quantidade recebida</label><input id="entradaQuantidade" type="number" min="1" step="1" required><div class="stock-hint">Selecione o material para definir a unidade.</div></div>
           <div class="span-2"><label for="entradaObs">Observação / fornecedor (opcional)</label><input id="entradaObs" maxlength="250" placeholder="Ex.: Nota fiscal, fornecedor..."></div>
           <div class="span-2"><button type="submit" class="btn btn-primary" id="registrarEntradaBtn">Registrar entrada</button><div class="message" id="entradaMessage"></div></div>
         </form>
@@ -144,7 +146,7 @@
             </div>
             <div>
               <label for="saidaQuantidade">Quantidade</label>
-              <input id="saidaQuantidade" type="number" min="0.001" step="0.001" value="1">
+              <input id="saidaQuantidade" type="number" min="1" step="1" value="1">
             </div>
             <div>
               <label>Subtotal</label>
@@ -227,7 +229,7 @@
 
     const $=id=>document.getElementById(id);
     const els={
-      firebaseStatus:$("firebaseStatus"),mainPage:$("mainPage"),produtoForm:$("produtoForm"),produtoFormTitle:$("produtoFormTitle"),produtoNome:$("produtoNome"),produtoCategoria:$("produtoCategoria"),categoriasSugestoes:$("categoriasSugestoes"),filtroCategoriaProdutos:$("filtroCategoriaProdutos"),produtoCompra:$("produtoCompra"),produtoVenda:$("produtoVenda"),produtoEstoque:$("produtoEstoque"),produtoSalvarBtn:$("produtoSalvarBtn"),produtoCancelarBtn:$("produtoCancelarBtn"),produtoMessage:$("produtoMessage"),buscaProduto:$("buscaProduto"),mostrarInativosBtn:$("mostrarInativosBtn"),recarregarProdutosBtn:$("recarregarProdutosBtn"),produtosBody:$("produtosBody"),statProdutos:$("statProdutos"),statEstoque:$("statEstoque"),statCusto:$("statCusto"),statVenda:$("statVenda"),
+      firebaseStatus:$("firebaseStatus"),mainPage:$("mainPage"),produtoForm:$("produtoForm"),produtoFormTitle:$("produtoFormTitle"),produtoNome:$("produtoNome"),produtoCor:$("produtoCor"),produtoUnidade:$("produtoUnidade"),produtoCategoria:$("produtoCategoria"),categoriasSugestoes:$("categoriasSugestoes"),filtroCategoriaProdutos:$("filtroCategoriaProdutos"),produtoCompra:$("produtoCompra"),produtoVenda:$("produtoVenda"),produtoEstoque:$("produtoEstoque"),produtoSalvarBtn:$("produtoSalvarBtn"),produtoCancelarBtn:$("produtoCancelarBtn"),produtoMessage:$("produtoMessage"),buscaProduto:$("buscaProduto"),mostrarInativosBtn:$("mostrarInativosBtn"),recarregarProdutosBtn:$("recarregarProdutosBtn"),produtosBody:$("produtosBody"),statProdutos:$("statProdutos"),statEstoque:$("statEstoque"),statCusto:$("statCusto"),statVenda:$("statVenda"),
       entradaForm:$("entradaForm"),entradaProduto:$("entradaProduto"),entradaQuantidade:$("entradaQuantidade"),entradaObs:$("entradaObs"),registrarEntradaBtn:$("registrarEntradaBtn"),entradaMessage:$("entradaMessage"),entradasBody:$("entradasBody"),selecionarPastaBtn:$("selecionarPastaBtn"),pastaStatus:$("pastaStatus"),salvarUltimoReciboBtn:$("salvarUltimoReciboBtn"),
       saidaAtelier:$("saidaAtelier"),saidaProduto:$("saidaProduto"),saidaQuantidade:$("saidaQuantidade"),saidaSubtotal:$("saidaSubtotal"),saidaEstoqueHint:$("saidaEstoqueHint"),adicionarItemBtn:$("adicionarItemBtn"),limparValeBtn:$("limparValeBtn"),saidaMessage:$("saidaMessage"),cartBody:$("cartBody"),cartTotal:$("cartTotal"),cartAtelierLabel:$("cartAtelierLabel"),finalizarSaidaBtn:$("finalizarSaidaBtn"),
       filtroAtelier:$("filtroAtelier"),filtroDataInicio:$("filtroDataInicio"),filtroDataFim:$("filtroDataFim"),filtroProdutoBtn:$("filtroProdutoBtn"),filtroProdutoLista:$("filtroProdutoLista"),filtroCategoriaRelatorio:$("filtroCategoriaRelatorio"),limparFiltrosBtn:$("limparFiltrosBtn"),imprimirRelatorioBtn:$("imprimirRelatorioBtn"),recarregarRelatorioBtn:$("recarregarRelatorioBtn"),relatorioResumo:$("relatorioResumo"),relatorioBody:$("relatorioBody")
@@ -237,6 +239,12 @@
     let produtos=[],atelieres=[],saidas=[],entradas=[],cart=[],selectedProductIds=new Set(),lastReceipt=null,folderHandle=null;
     let editingProductId=null,showInactive=false;
 
+    const unidadeDe=p=>["unidade","kg","metro"].includes(p?.unidade)?p.unidade:"unidade";
+    const unidadeSigla=p=>({unidade:"un",kg:"kg",metro:"m"})[unidadeDe(p)];
+    const materialLabel=p=>[String(p?.nome||p?.produtoNome||""),String(p?.cor||"").trim()].filter(Boolean).join(" — ");
+    const quantidadeValida=(q,p)=>Number.isFinite(q)&&q>0&&(unidadeDe(p)!=="unidade"||Number.isInteger(q))&&Math.abs(q*1000-Math.round(q*1000))<0.0000001;
+    const arred3=v=>Math.round((Number(v)+Number.EPSILON)*1000)/1000;
+    const valor2=v=>Math.round((Number(v)+Number.EPSILON)*100)/100;
     const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
     const num=v=>Number(v||0).toLocaleString("pt-BR",{maximumFractionDigits:3});
     const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -288,27 +296,28 @@
     function renderProdutoSelect(){
       const ativos=produtos.filter(p=>p.ativo!==false&&Number(p.estoque||0)>0);
       const previous=els.saidaProduto.value;
-      els.saidaProduto.innerHTML='<option value="">Selecione</option>'+ativos.map(p=>`<option value="${p.id}">${escapeHtml(p.nome)} — estoque ${num(p.estoque)} — ${money(p.valorVenda)}</option>`).join("");
+      els.saidaProduto.innerHTML='<option value="">Selecione</option>'+ativos.map(p=>`<option value="${p.id}">${escapeHtml(materialLabel(p))} — estoque ${num(p.estoque)} ${unidadeSigla(p)} — ${money(p.valorVenda)}/${unidadeSigla(p)}</option>`).join("");
       if(ativos.some(p=>p.id===previous))els.saidaProduto.value=previous;
-      els.entradaProduto.innerHTML='<option value="">Selecione</option>'+produtos.filter(p=>p.ativo!==false).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)} (${num(p.estoque)} em estoque)</option>`).join("");
-      atualizarSubtotal();
+      els.entradaProduto.innerHTML='<option value="">Selecione</option>'+produtos.filter(p=>p.ativo!==false).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(materialLabel(p))} (${num(p.estoque)} ${unidadeSigla(p)} em estoque)</option>`).join("");
+      atualizarSubtotal();atualizarUnidades();
     }
 
     function renderProdutos(){
       const term=norm(els.buscaProduto.value);
-      const categoria=els.filtroCategoriaProdutos.value;const filtered=produtos.filter(p=>(showInactive||p.ativo!==false)&&(!term||norm(p.nome).includes(term))&&(!categoria||(p.categoria||"Sem categoria")===categoria));
-      if(!filtered.length){els.produtosBody.innerHTML='<tr><td colspan="7" class="empty">Nenhum produto encontrado.</td></tr>';}
+      const categoria=els.filtroCategoriaProdutos.value;const filtered=produtos.filter(p=>(showInactive||p.ativo!==false)&&(!term||norm(materialLabel(p)).includes(term))&&(!categoria||(p.categoria||"Sem categoria")===categoria));
+      if(!filtered.length){els.produtosBody.innerHTML='<tr><td colspan="9" class="empty">Nenhum produto encontrado.</td></tr>';}
       else els.produtosBody.innerHTML=filtered.map(p=>{
         const estoque=Number(p.estoque||0),ativo=p.ativo!==false;
         const badge=!ativo?'<span class="badge badge-off">Inativo</span>':estoque<=0?'<span class="badge badge-low">Sem estoque</span>':'<span class="badge badge-ok">Ativo</span>';
-        return `<tr><td><strong>${escapeHtml(p.nome||"")}</strong></td><td>${escapeHtml(p.categoria||"Sem categoria")}</td><td class="money">${money(p.valorCompra)}</td><td class="money">${money(p.valorVenda)}</td><td class="money">${num(estoque)}</td><td>${badge}</td><td class="cell-actions"><button class="mini-btn mini-edit" data-edit="${p.id}">Editar</button><button class="mini-btn mini-print" data-entrada="${p.id}">Entrada</button><button class="mini-btn mini-off" data-toggle="${p.id}">${ativo?'Inativar':'Ativar'}</button></td></tr>`;
+        return `<tr><td><strong>${escapeHtml(p.nome||"")}</strong></td><td>${escapeHtml(p.cor||"—")}</td><td>${escapeHtml(p.categoria||"Sem categoria")}</td><td>${unidadeSigla(p)}</td><td class="money">${money(p.valorCompra)}</td><td class="money">${money(p.valorVenda)}</td><td class="money">${num(estoque)} ${unidadeSigla(p)}</td><td>${badge}</td><td class="cell-actions"><button class="mini-btn mini-edit" data-edit="${p.id}">Editar</button><button class="mini-btn mini-print" data-entrada="${p.id}">Entrada</button><button class="mini-btn mini-off" data-toggle="${p.id}">${ativo?'Inativar':'Ativar'}</button></td></tr>`;
       }).join("");
       els.produtosBody.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editarProduto(b.dataset.edit)));
-      els.produtosBody.querySelectorAll("[data-entrada]").forEach(b=>b.addEventListener("click",()=>{els.entradaProduto.value=b.dataset.entrada;els.entradaQuantidade.focus();}));
+      els.produtosBody.querySelectorAll("[data-entrada]").forEach(b=>b.addEventListener("click",()=>{els.entradaProduto.value=b.dataset.entrada;atualizarUnidades();els.entradaQuantidade.focus();}));
       els.produtosBody.querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleProduto(b.dataset.toggle)));
       const ativos=produtos.filter(p=>p.ativo!==false);
       els.statProdutos.textContent=num(ativos.length);
-      els.statEstoque.textContent=num(ativos.reduce((s,p)=>s+Number(p.estoque||0),0));
+      const estoquePorUnidade=ativos.reduce((acc,p)=>(acc[unidadeSigla(p)]=(acc[unidadeSigla(p)]||0)+Number(p.estoque||0),acc),{});
+      els.statEstoque.textContent=Object.entries(estoquePorUnidade).map(([u,q])=>`${num(q)} ${u}`).join(" / ")||"0";
       els.statCusto.textContent=money(ativos.reduce((s,p)=>s+Number(p.estoque||0)*Number(p.valorCompra||0),0));
       els.statVenda.textContent=money(ativos.reduce((s,p)=>s+Number(p.estoque||0)*Number(p.valorVenda||0),0));
     }
@@ -316,10 +325,10 @@
     function editarProduto(id){
       const p=produtos.find(x=>x.id===id);if(!p)return;
       editingProductId=id;els.produtoFormTitle.textContent="Editar produto";els.produtoSalvarBtn.textContent="Salvar alterações";els.produtoCancelarBtn.hidden=false;
-      els.produtoNome.value=p.nome||"";els.produtoCategoria.value=p.categoria||"Sem categoria";els.produtoEstoque.disabled=true;els.produtoEstoque.title="Para aumentar o estoque, use Registrar entrada";els.produtoCompra.value=Number(p.valorCompra||0);els.produtoVenda.value=Number(p.valorVenda||0);els.produtoEstoque.value=Number(p.estoque||0);
+      els.produtoNome.value=p.nome||"";els.produtoCor.value=p.cor||"";els.produtoUnidade.value=unidadeDe(p);els.produtoCategoria.value=p.categoria||"Sem categoria";els.produtoEstoque.disabled=true;els.produtoEstoque.title="Para aumentar o estoque, use Registrar entrada";els.produtoCompra.value=Number(p.valorCompra||0);els.produtoVenda.value=Number(p.valorVenda||0);els.produtoEstoque.value=Number(p.estoque||0);atualizarUnidades();
       hideMessage(els.produtoMessage);els.produtoNome.focus();window.scrollTo({top:0,behavior:"smooth"});
     }
-    function cancelarEdicao(){editingProductId=null;els.produtoForm.reset();els.produtoEstoque.disabled=false;els.produtoEstoque.title="";els.produtoFormTitle.textContent="Cadastrar produto";els.produtoSalvarBtn.textContent="Cadastrar produto";els.produtoCancelarBtn.hidden=true;hideMessage(els.produtoMessage);}
+    function cancelarEdicao(){editingProductId=null;els.produtoForm.reset();atualizarUnidades();els.produtoEstoque.disabled=false;els.produtoEstoque.title="";els.produtoFormTitle.textContent="Cadastrar produto";els.produtoSalvarBtn.textContent="Cadastrar produto";els.produtoCancelarBtn.hidden=true;hideMessage(els.produtoMessage);}
 
     async function toggleProduto(id){
       const p=produtos.find(x=>x.id===id);if(!p)return;
@@ -329,27 +338,40 @@
 
     els.produtoForm.addEventListener("submit",async e=>{
       e.preventDefault();hideMessage(els.produtoMessage);
-      const nome=els.produtoNome.value.trim(),categoria=els.produtoCategoria.value.trim(),valorCompra=Number(els.produtoCompra.value),valorVenda=Number(els.produtoVenda.value),estoque=Number(els.produtoEstoque.value);
-      if(!nome||!categoria||![valorCompra,valorVenda,estoque].every(Number.isFinite)||valorCompra<0||valorVenda<0||estoque<0){showMessage(els.produtoMessage,"Preencha os dados do produto corretamente.","error");return;}
+      const nome=els.produtoNome.value.trim(),cor=els.produtoCor.value.trim(),unidade=els.produtoUnidade.value,categoria=els.produtoCategoria.value.trim(),valorCompra=Number(els.produtoCompra.value),valorVenda=Number(els.produtoVenda.value),estoque=Number(els.produtoEstoque.value);
+      if(!nome||!categoria||!["unidade","kg","metro"].includes(unidade)||![valorCompra,valorVenda,estoque].every(Number.isFinite)||valorCompra<0||valorVenda<0||estoque<0||!quantidadeValida(estoque===0?1:estoque,{unidade})){showMessage(els.produtoMessage,"Preencha os dados do produto corretamente.","error");return;}
       els.produtoSalvarBtn.disabled=true;
       try{
-        const payload={nome,nomeBusca:norm(nome),categoria,valorCompra,valorVenda,ativo:true,updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""};
-        if(editingProductId){const antigo=produtos.find(p=>p.id===editingProductId);payload.ativo=antigo?.ativo!==false;await updateDoc(doc(db,PRODUTOS_COLLECTION,editingProductId),payload);showMessage(els.produtoMessage,"Produto atualizado com sucesso.","success");}
-        else{payload.estoque=estoque;payload.createdAt=serverTimestamp();payload.createdBy=currentUser?.email||"";await addDoc(collection(db,PRODUTOS_COLLECTION),payload);showMessage(els.produtoMessage,"Produto cadastrado com sucesso.","success");}
+        const payload={nome,nomeBusca:norm(nome),cor,unidade,categoria,valorCompra,valorVenda,ativo:true,updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""};
+        if(editingProductId){const antigo=produtos.find(p=>p.id===editingProductId);payload.ativo=antigo?.ativo!==false;
+          if(unidadeDe(antigo)!==unidade&&Number(antigo?.estoque||0)!==0){throw new Error("Para alterar a unidade de medida, o estoque do material precisa estar zerado.");}
+          await updateDoc(doc(db,PRODUTOS_COLLECTION,editingProductId),payload);showMessage(els.produtoMessage,"Produto atualizado com sucesso.","success");}
+        else{payload.estoque=arred3(estoque);payload.createdAt=serverTimestamp();payload.createdBy=currentUser?.email||"";await addDoc(collection(db,PRODUTOS_COLLECTION),payload);showMessage(els.produtoMessage,"Produto cadastrado com sucesso.","success");}
         const msg=els.produtoMessage.textContent,tipo=els.produtoMessage.classList.contains("success")?"success":"info";cancelarEdicao();showMessage(els.produtoMessage,msg,tipo);await carregarProdutos();
-      }catch(err){console.error(err);showMessage(els.produtoMessage,"Erro ao salvar produto. Verifique sua conexão/permissão no Firebase.","error");}
+      }catch(err){console.error(err);showMessage(els.produtoMessage,err?.message||"Erro ao salvar produto. Verifique sua conexão/permissão no Firebase.","error");}
       finally{els.produtoSalvarBtn.disabled=false;}
     });
 
     function atualizarSubtotal(){
       const p=produtos.find(x=>x.id===els.saidaProduto.value),q=Number(els.saidaQuantidade.value||0);
       els.saidaSubtotal.value=money(p&&q>0?Number(p.valorVenda||0)*q:0);
-      els.saidaEstoqueHint.textContent=p?`Disponível: ${num(p.estoque)} | Valor de venda: ${money(p.valorVenda)}`:"";
+      els.saidaEstoqueHint.textContent=p?`Disponível: ${num(p.estoque)} ${unidadeSigla(p)} | Valor de venda: ${money(p.valorVenda)}/${unidadeSigla(p)}`:"";
+    }
+
+    function atualizarUnidades(){
+      const p=produtos.find(x=>x.id===els.saidaProduto.value),ep=produtos.find(x=>x.id===els.entradaProduto.value);
+      els.saidaQuantidade.step=unidadeDe(p)==="unidade"?"1":"0.001";
+      els.saidaQuantidade.min=els.saidaQuantidade.step;
+      els.entradaQuantidade.step=unidadeDe(ep)==="unidade"?"1":"0.001";
+      els.entradaQuantidade.min=els.entradaQuantidade.step;
+      els.produtoEstoque.step=els.produtoUnidade.value==="unidade"?"1":"0.001";
+      els.produtoEstoque.min="0";
+      const suffix=els.entradaQuantidade.parentElement.querySelector(".stock-hint");if(suffix)suffix.textContent=`Medida: ${unidadeSigla(ep)}. ${unidadeDe(ep)==="unidade"?"Somente quantidades inteiras.":"Aceita até 3 casas decimais."}`;
     }
 
     function renderCart(){
       if(!cart.length)els.cartBody.innerHTML='<tr><td colspan="5" class="empty">Nenhum produto adicionado.</td></tr>';
-      else els.cartBody.innerHTML=cart.map((i,idx)=>`<tr><td><strong>${escapeHtml(i.produtoNome)}</strong></td><td class="money">${num(i.quantidade)}</td><td class="money">${money(i.valorUnitario)}</td><td class="money"><strong>${money(i.subtotal)}</strong></td><td class="cell-actions"><button class="mini-btn mini-off" data-remove="${idx}">Remover</button></td></tr>`).join("");
+      else els.cartBody.innerHTML=cart.map((i,idx)=>`<tr><td><strong>${escapeHtml(materialLabel(i))}</strong></td><td class="money">${num(i.quantidade)} ${unidadeSigla(i)}</td><td class="money">${money(i.valorUnitario)}</td><td class="money"><strong>${money(i.subtotal)}</strong></td><td class="cell-actions"><button class="mini-btn mini-off" data-remove="${idx}">Remover</button></td></tr>`).join("");
       els.cartBody.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(Number(b.dataset.remove),1);renderCart();}));
       els.cartTotal.textContent=money(cart.reduce((s,i)=>s+i.subtotal,0));
       const att=atelieres.find(a=>a.id===els.saidaAtelier.value);els.cartAtelierLabel.textContent=att?att.nome:"Nenhum ateliê selecionado";
@@ -359,10 +381,10 @@
 
     els.adicionarItemBtn.addEventListener("click",()=>{
       hideMessage(els.saidaMessage);const p=produtos.find(x=>x.id===els.saidaProduto.value),q=Number(els.saidaQuantidade.value);
-      if(!p){showMessage(els.saidaMessage,"Selecione um produto.","error");return;}if(!Number.isFinite(q)||q<=0){showMessage(els.saidaMessage,"Informe uma quantidade válida.","error");return;}
-      const existing=cart.find(i=>i.produtoId===p.id),totalQtd=q+(existing?.quantidade||0);
-      if(totalQtd>Number(p.estoque||0)){showMessage(els.saidaMessage,`Estoque insuficiente. Disponível: ${num(p.estoque)}.`,"error");return;}
-      if(existing){existing.quantidade=totalQtd;existing.subtotal=existing.quantidade*existing.valorUnitario;}else cart.push({produtoId:p.id,produtoNome:p.nome,categoria:p.categoria||"Sem categoria",quantidade:q,valorUnitario:Number(p.valorVenda||0),valorCompraUnitario:Number(p.valorCompra||0),subtotal:q*Number(p.valorVenda||0)});
+      if(!p){showMessage(els.saidaMessage,"Selecione um produto.","error");return;}if(!quantidadeValida(q,p)){showMessage(els.saidaMessage,"Informe quantidade válida: unidades inteiras ou até 3 casas decimais para kg/metragem.","error");return;}
+      const existing=cart.find(i=>i.produtoId===p.id),totalQtd=arred3(q+(existing?.quantidade||0));
+      if(totalQtd>Number(p.estoque||0)){showMessage(els.saidaMessage,`Estoque insuficiente. Disponível: ${num(p.estoque)} ${unidadeSigla(p)}.`,"error");return;}
+      if(existing){existing.quantidade=totalQtd;existing.subtotal=valor2(existing.quantidade*existing.valorUnitario);}else cart.push({produtoId:p.id,produtoNome:p.nome,cor:p.cor||"",unidade:unidadeDe(p),categoria:p.categoria||"Sem categoria",quantidade:q,valorUnitario:Number(p.valorVenda||0),valorCompraUnitario:Number(p.valorCompra||0),subtotal:valor2(q*Number(p.valorVenda||0))});
       els.saidaProduto.value="";els.saidaQuantidade.value="1";renderCart();atualizarSubtotal();
     });
 
@@ -380,10 +402,12 @@
           const snaps=[];for(const ref of refs)snaps.push(await transaction.get(ref));
           const itens=cart.map((item,index)=>{
             const snap=snaps[index];if(!snap.exists())throw new Error(`Produto não encontrado: ${item.produtoNome}`);
-            const p=snap.data(),estoqueAtual=Number(p.estoque||0);if(p.ativo===false)throw new Error(`${item.produtoNome} está inativo.`);if(estoqueAtual<item.quantidade)throw new Error(`Estoque insuficiente de ${item.produtoNome}. Disponível: ${num(estoqueAtual)}.`);
-            transaction.update(refs[index],{estoque:estoqueAtual-item.quantidade,updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""});
+            const p=snap.data(),estoqueAtual=Number(p.estoque||0);if(p.ativo===false)throw new Error(`${item.produtoNome} está inativo.`);if(unidadeDe(p)!==unidadeDe(item))throw new Error(`A unidade de medida de ${item.produtoNome} foi alterada. Remova e adicione o material novamente.`);
+            if(!quantidadeValida(item.quantidade,p))throw new Error(`Quantidade inválida para ${item.produtoNome}.`);
+            if(estoqueAtual+0.0000001<item.quantidade)throw new Error(`Estoque insuficiente de ${item.produtoNome}. Disponível: ${num(estoqueAtual)}.`);
+            transaction.update(refs[index],{estoque:arred3(estoqueAtual-item.quantidade),updatedAt:serverTimestamp(),updatedBy:currentUser?.email||""});
             const valorUnitario=Number(p.valorVenda||item.valorUnitario||0),valorCompraUnitario=Number(p.valorCompra||item.valorCompraUnitario||0);
-            return {produtoId:item.produtoId,produtoNome:String(p.nome||item.produtoNome),categoria:String(p.categoria||"Sem categoria"),quantidade:item.quantidade,valorUnitario,valorCompraUnitario,subtotal:item.quantidade*valorUnitario,subtotalCusto:item.quantidade*valorCompraUnitario};
+            return {produtoId:item.produtoId,produtoNome:String(p.nome||item.produtoNome),cor:String(p.cor||""),unidade:unidadeDe(p),categoria:String(p.categoria||"Sem categoria"),quantidade:item.quantidade,valorUnitario,valorCompraUnitario,subtotal:valor2(item.quantidade*valorUnitario),subtotalCusto:valor2(item.quantidade*valorCompraUnitario)};
           });
           const totalVenda=itens.reduce((s,i)=>s+i.subtotal,0),totalCusto=itens.reduce((s,i)=>s+i.subtotalCusto,0),quantidadeTotal=itens.reduce((s,i)=>s+i.quantidade,0);
           const registro={numeroVale,atelierId:att.id,atelierNome:att.nome,itens,totalVenda,totalCusto,quantidadeTotal,dataISO:isoDate(agora),createdAt:serverTimestamp(),createdAtMs:agora.getTime(),createdBy:currentUser?.email||"",createdByName:currentUserName||currentUser?.email||""};
@@ -410,17 +434,19 @@
     }
     function renderRelatorio(){
       const rows=getFilteredSaidas();
-      const items=rows.flatMap(s=>itensFiltrados(s)),total=items.reduce((sum,i)=>sum+Number(i.subtotal||0),0),qtd=items.reduce((sum,i)=>sum+Number(i.quantidade||0),0);
-      els.relatorioResumo.textContent=`${rows.length} saída(s) • ${num(qtd)} item(ns) • ${money(total)} em produtos filtrados`;
+      const items=rows.flatMap(s=>itensFiltrados(s)),total=items.reduce((sum,i)=>sum+Number(i.subtotal||0),0);
+      const unidades=items.reduce((acc,i)=>(acc[unidadeSigla(i)]=(acc[unidadeSigla(i)]||0)+Number(i.quantidade||0),acc),{});
+      const qtdTexto=Object.entries(unidades).map(([u,q])=>`${num(q)} ${u}`).join(" / ")||"0 itens";
+      els.relatorioResumo.textContent=`${rows.length} saída(s) • ${qtdTexto} • ${money(total)} em produtos filtrados`;
       if(!rows.length){els.relatorioBody.innerHTML='<tr><td colspan="8" class="empty">Nenhuma saída encontrada para os filtros informados.</td></tr>';return;}
-      els.relatorioBody.innerHTML=rows.map(s=>{const filtered=itensFiltrados(s),itens=filtered.map(i=>`${escapeHtml(i.produtoNome)} (${num(i.quantidade)})`).join("<br>");const subtotal=filtered.reduce((n,i)=>n+Number(i.subtotal||0),0);return `<tr><td>${escapeHtml(brDateTime(s.createdAt||s.createdAtMs))}</td><td><strong>${escapeHtml(s.numeroVale||s.id)}</strong></td><td>${escapeHtml(s.atelierNome||"")}</td><td>${itens}</td><td class="money">${num(filtered.reduce((x,i)=>x+Number(i.quantidade||0),0))}</td><td class="money"><strong>${money(subtotal)}</strong></td><td>${escapeHtml(s.createdByName||s.createdBy||"")}</td><td class="cell-actions"><button class="mini-btn mini-print" data-print="${escapeHtml(s.id)}">Imprimir</button><button class="mini-btn mini-edit" data-save="${escapeHtml(s.id)}">Salvar recibo</button></td></tr>`;}).join("");
+      els.relatorioBody.innerHTML=rows.map(s=>{const filtered=itensFiltrados(s),itens=filtered.map(i=>`${escapeHtml(materialLabel(i))} (${num(i.quantidade)} ${unidadeSigla(i)})`).join("<br>");const subtotal=filtered.reduce((n,i)=>n+Number(i.subtotal||0),0);return `<tr><td>${escapeHtml(brDateTime(s.createdAt||s.createdAtMs))}</td><td><strong>${escapeHtml(s.numeroVale||s.id)}</strong></td><td>${escapeHtml(s.atelierNome||"")}</td><td>${itens}</td><td class="money">${escapeHtml(Object.entries(filtered.reduce((acc,i)=>(acc[unidadeSigla(i)]=(acc[unidadeSigla(i)]||0)+Number(i.quantidade||0),acc),{})).map(([u,q])=>`${num(q)} ${u}`).join(" / "))}</td><td class="money"><strong>${money(subtotal)}</strong></td><td>${escapeHtml(s.createdByName||s.createdBy||"")}</td><td class="cell-actions"><button class="mini-btn mini-print" data-print="${escapeHtml(s.id)}">Imprimir</button><button class="mini-btn mini-edit" data-save="${escapeHtml(s.id)}">Salvar recibo</button></td></tr>`;}).join("");
       els.relatorioBody.querySelectorAll("[data-print]").forEach(b=>b.addEventListener("click",()=>{const s=saidas.find(x=>x.id===b.dataset.print);if(s)abrirImpressao(getValeHtml(s));}));
       els.relatorioBody.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const s=saidas.find(x=>x.id===b.dataset.save);if(s)salvarRecibo(s);}));
     }
 
     function getValeHtml(saida){
       const itens=saida.itens||[],data=brDateTime(saida.createdAt||saida.createdAtMs),numero=saida.numeroVale||saida.id;
-      const via=(titulo)=>`<section class="via"><div class="head"><div><h1>FACTOR SHOES</h1><p>Vale de materiais para ateliê</p></div><div class="via-name">${titulo}</div></div><div class="meta"><div><b>Vale:</b> ${escapeHtml(numero)}</div><div><b>Data:</b> ${escapeHtml(data)}</div><div><b>Ateliê:</b> ${escapeHtml(saida.atelierNome||"")}</div><div><b>Lançado por:</b> ${escapeHtml(saida.createdByName||saida.createdBy||"")}</div></div><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th></tr></thead><tbody>${itens.map(i=>`<tr><td>${escapeHtml(i.produtoNome)}</td><td class="num">${num(i.quantidade)}</td><td class="num">${money(i.valorUnitario)}</td><td class="num">${money(i.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3"><b>Total do vale</b></td><td class="num"><b>${money(saida.totalVenda)}</b></td></tr></tfoot></table><div class="assinatura"><div><span></span><p>Responsável Factor</p></div><div><span></span><p>Assinatura do ateliê</p></div></div></section>`;
+      const via=(titulo)=>`<section class="via"><div class="head"><div><h1>FACTOR SHOES</h1><p>Vale de materiais para ateliê</p></div><div class="via-name">${titulo}</div></div><div class="meta"><div><b>Vale:</b> ${escapeHtml(numero)}</div><div><b>Data:</b> ${escapeHtml(data)}</div><div><b>Ateliê:</b> ${escapeHtml(saida.atelierNome||"")}</div><div><b>Lançado por:</b> ${escapeHtml(saida.createdByName||saida.createdBy||"")}</div></div><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th></tr></thead><tbody>${itens.map(i=>`<tr><td>${escapeHtml(materialLabel(i))}</td><td class="num">${num(i.quantidade)} ${unidadeSigla(i)}</td><td class="num">${money(i.valorUnitario)}</td><td class="num">${money(i.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3"><b>Total do vale</b></td><td class="num"><b>${money(saida.totalVenda)}</b></td></tr></tfoot></table><div class="assinatura"><div><span></span><p>Responsável Factor</p></div><div><span></span><p>Assinatura do ateliê</p></div></div></section>`;
       return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(numero)}</title><style>@page{size:A4 portrait;margin:7mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#111}.via{height:138mm;border:1px solid #333;padding:6mm;position:relative;page-break-inside:avoid}.via+.via{margin-top:4mm}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #222;padding-bottom:3mm;margin-bottom:3mm}.head h1{font-size:17px;margin:0}.head p{font-size:11px;margin:2px 0 0}.via-name{font-size:12px;font-weight:700;border:1px solid #555;padding:4px 8px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:2mm 5mm;font-size:11px;margin-bottom:3mm}table{width:100%;border-collapse:collapse;font-size:10.5px}th,td{border:1px solid #666;padding:2.4mm}th{background:#eee;text-align:left}.num{text-align:right}.assinatura{position:absolute;left:6mm;right:6mm;bottom:6mm;display:grid;grid-template-columns:1fr 1fr;gap:18mm}.assinatura span{display:block;border-top:1px solid #222}.assinatura p{text-align:center;margin:2mm 0 0;font-size:10px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${via("1ª VIA - FACTOR")}${via("2ª VIA - ATELIÊ")}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
     }
 
@@ -436,31 +462,31 @@
       const mapa=new Map();
       rows.forEach(saida=>itensFiltrados(saida).forEach(item=>{
         const key=String(item.produtoId||item.produtoNome||"");
-        if(!mapa.has(key))mapa.set(key,{nome:item.produtoNome||"Produto",quantidade:0,total:0,valores:new Set(),ateliers:new Set()});
+        if(!mapa.has(key))mapa.set(key,{nome:materialLabel(item)||"Produto",unidade:unidadeSigla(item),quantidade:0,total:0,valores:new Set(),ateliers:new Set()});
         const x=mapa.get(key);x.quantidade+=Number(item.quantidade||0);x.total+=Number(item.subtotal||0);x.valores.add(Number(item.valorUnitario||0));if(saida.atelierNome)x.ateliers.add(saida.atelierNome);
       }));
       const produtosRelatorio=Array.from(mapa.values()).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR",{numeric:true}));
-      const qtd=produtosRelatorio.reduce((s,p)=>s+p.quantidade,0);
-      return `<!doctype html><html><head><meta charset="utf-8"><title>Relatório de produtos vendidos</title><style>@page{size:A4 portrait;margin:9mm}body{font-family:Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 3px}p{font-size:10px;margin:0 0 10px}.summary{display:flex;gap:18px;font-size:11px;margin:8px 0 12px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;font-size:9.5px}th,td{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}.num{text-align:right}.nowrap{white-space:nowrap}</style></head><body><h1>Factor Shoes - Produtos vendidos aos ateliês</h1><p>${escapeHtml(f.join(" • ")||"Todos os lançamentos")}</p><div class="summary"><b>Vales: ${rows.length}</b><b>Produtos diferentes: ${produtosRelatorio.length}</b><b>Quantidade total: ${num(qtd)}</b><b>Total vendido: ${money(total)}</b></div><table><thead><tr><th>Produto</th><th>Ateliê(s)</th><th class="num">Quantidade</th><th class="num">Valor unitário</th><th class="num">Total vendido</th></tr></thead><tbody>${produtosRelatorio.map(p=>`<tr><td>${escapeHtml(p.nome)}</td><td>${escapeHtml(Array.from(p.ateliers).sort((a,b)=>a.localeCompare(b,"pt-BR")).join(", "))}</td><td class="num">${num(p.quantidade)}</td><td class="num">${p.valores.size===1?money(Array.from(p.valores)[0]):"Valores variados"}</td><td class="num"><b>${money(p.total)}</b></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2"><b>Total</b></td><td class="num"><b>${num(qtd)}</b></td><td></td><td class="num"><b>${money(total)}</b></td></tr></tfoot></table><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
+      const qtdPorUnidade=produtosRelatorio.reduce((acc,p)=>(acc[p.unidade]=(acc[p.unidade]||0)+p.quantidade,acc),{});const qtdTexto=Object.entries(qtdPorUnidade).map(([u,v])=>`${num(v)} ${u}`).join(" / ");
+      return `<!doctype html><html><head><meta charset="utf-8"><title>Relatório de produtos vendidos</title><style>@page{size:A4 portrait;margin:9mm}body{font-family:Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 3px}p{font-size:10px;margin:0 0 10px}.summary{display:flex;gap:18px;font-size:11px;margin:8px 0 12px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;font-size:9.5px}th,td{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}.num{text-align:right}.nowrap{white-space:nowrap}</style></head><body><h1>Factor Shoes - Produtos vendidos aos ateliês</h1><p>${escapeHtml(f.join(" • ")||"Todos os lançamentos")}</p><div class="summary"><b>Vales: ${rows.length}</b><b>Produtos diferentes: ${produtosRelatorio.length}</b><b>Quantidades: ${escapeHtml(qtdTexto)}</b><b>Total vendido: ${money(total)}</b></div><table><thead><tr><th>Produto</th><th>Ateliê(s)</th><th class="num">Quantidade</th><th class="num">Valor unitário</th><th class="num">Total vendido</th></tr></thead><tbody>${produtosRelatorio.map(p=>`<tr><td>${escapeHtml(p.nome)}</td><td>${escapeHtml(Array.from(p.ateliers).sort((a,b)=>a.localeCompare(b,"pt-BR")).join(", "))}</td><td class="num">${num(p.quantidade)} ${p.unidade}</td><td class="num">${p.valores.size===1?money(Array.from(p.valores)[0]):"Valores variados"}</td><td class="num"><b>${money(p.total)}</b></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2"><b>Total</b></td><td class="num"><b>${escapeHtml(qtdTexto)}</b></td><td></td><td class="num"><b>${money(total)}</b></td></tr></tfoot></table><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`;
     }
     function abrirImpressao(html){const w=window.open("","_blank");if(!w){alert("O navegador bloqueou a janela de impressão.");return;}w.document.open();w.document.write(html);w.document.close();}
 
     async function carregarEntradas(){
       const snap=await getDocs(collection(db,ENTRADAS_COLLECTION));
       entradas=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>Number(b.createdAtMs||0)-Number(a.createdAtMs||0));
-      els.entradasBody.innerHTML=entradas.length?entradas.slice(0,35).map(e=>`<tr><td>${escapeHtml(brDateTime(e.createdAt||e.createdAtMs))}</td><td>${escapeHtml(e.produtoNome)}</td><td>${escapeHtml(e.categoria||"Sem categoria")}</td><td class="money">${num(e.quantidade)}</td><td>${escapeHtml(e.observacao||"")}</td><td>${escapeHtml(e.createdByName||e.createdBy||"")}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">Nenhuma entrada registrada.</td></tr>';
+      els.entradasBody.innerHTML=entradas.length?entradas.slice(0,35).map(e=>`<tr><td>${escapeHtml(brDateTime(e.createdAt||e.createdAtMs))}</td><td>${escapeHtml(e.produtoNome)}</td><td>${escapeHtml(e.categoria||"Sem categoria")}</td><td class="money">${num(e.quantidade)} ${unidadeSigla(e)}</td><td>${escapeHtml(e.observacao||"")}</td><td>${escapeHtml(e.createdByName||e.createdBy||"")}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">Nenhuma entrada registrada.</td></tr>';
     }
     els.entradaForm.addEventListener("submit",async e=>{
-      e.preventDefault();hideMessage(els.entradaMessage);const id=els.entradaProduto.value,q=Number(els.entradaQuantidade.value),obs=els.entradaObs.value.trim();
-      if(!id||!Number.isFinite(q)||q<=0||Math.round(q*1000)!==q*1000){showMessage(els.entradaMessage,"Selecione um produto e quantidade válida (até 3 casas decimais).","error");return;}
+      e.preventDefault();hideMessage(els.entradaMessage);const id=els.entradaProduto.value,q=Number(els.entradaQuantidade.value),obs=els.entradaObs.value.trim(),produtoEntrada=produtos.find(p=>p.id===id);
+      if(!id||!quantidadeValida(q,produtoEntrada)){showMessage(els.entradaMessage,"Selecione um produto e quantidade válida (até 3 casas decimais).","error");return;}
       els.registrarEntradaBtn.disabled=true;
       try{
         const ref=doc(db,PRODUTOS_COLLECTION,id),entryRef=doc(collection(db,ENTRADAS_COLLECTION)),agora=new Date();
         await runTransaction(db,async tx=>{
-          const snap=await tx.get(ref);if(!snap.exists())throw new Error("Produto não encontrado.");const p=snap.data();if(p.ativo===false)throw new Error("Produto inativo.");
+          const snap=await tx.get(ref);if(!snap.exists())throw new Error("Produto não encontrado.");const p=snap.data();if(p.ativo===false)throw new Error("Produto inativo.");if(!quantidadeValida(q,p))throw new Error("Quantidade inválida para a unidade de medida atual deste material.");
           const antes=Number(p.estoque||0),depois=Math.round((antes+q)*1000)/1000;
           tx.update(ref,{estoque:depois,updatedAt:serverTimestamp(),updatedBy:currentUser.email});
-          tx.set(entryRef,{produtoId:id,produtoNome:p.nome,categoria:p.categoria||"Sem categoria",quantidade:q,estoqueAnterior:antes,estoquePosterior:depois,observacao:obs,createdAt:serverTimestamp(),createdAtMs:agora.getTime(),createdBy:currentUser.email,createdByName:currentUserName});
+          tx.set(entryRef,{produtoId:id,produtoNome:p.nome,categoria:p.categoria||"Sem categoria",cor:p.cor||"",unidade:unidadeDe(p),quantidade:q,estoqueAnterior:antes,estoquePosterior:depois,observacao:obs,createdAt:serverTimestamp(),createdAtMs:agora.getTime(),createdBy:currentUser.email,createdByName:currentUserName});
         });
         els.entradaForm.reset();showMessage(els.entradaMessage,"Entrada registrada e estoque atualizado com sucesso.","success");await Promise.all([carregarProdutos(),carregarEntradas()]);
       }catch(err){console.error(err);showMessage(els.entradaMessage,err.message||"Não foi possível registrar a entrada.","error");}
@@ -496,7 +522,7 @@
         pdf.setFont("helvetica","bold");pdf.text("Produto",margin+5,start+41);pdf.text("Qtd.",margin+123,start+41,{align:"right"});pdf.text("Unit.",margin+151,start+41,{align:"right"});pdf.text("Total",margin+183,start+41,{align:"right"});
         pdf.line(margin+5,start+44,margin+183,start+44);
         pdf.setFont("helvetica","normal");pdf.setFontSize(size);
-        let y=start+50;items.forEach(i=>{pdf.text(wrap(i.produtoNome,110),margin+5,y);pdf.text(num(i.quantidade),margin+123,y,{align:"right"});pdf.text(money(i.valorUnitario),margin+151,y,{align:"right"});pdf.text(money(i.subtotal),margin+183,y,{align:"right"});y+=step;});
+        let y=start+50;items.forEach(i=>{pdf.text(wrap(materialLabel(i),110),margin+5,y);pdf.text(`${num(i.quantidade)} ${unidadeSigla(i)}`,margin+123,y,{align:"right"});pdf.text(money(i.valorUnitario),margin+151,y,{align:"right"});pdf.text(money(i.subtotal),margin+183,y,{align:"right"});y+=step;});
         pdf.setFont("helvetica","bold");pdf.setFontSize(10);pdf.text(`TOTAL: ${money(saida.totalVenda)}`,margin+183,start+106,{align:"right"});
         pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.line(margin+8,start+119,margin+82,start+119);pdf.line(margin+103,start+119,margin+177,start+119);pdf.text("Responsável Factor",margin+45,start+124,{align:"center"});pdf.text("Assinatura do ateliê",margin+140,start+124,{align:"center"});
       };
@@ -526,7 +552,7 @@
     document.addEventListener("click",e=>{if(!document.getElementById("produtosMulti").contains(e.target))els.filtroProdutoLista.hidden=true;});
     document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===`tab-${btn.dataset.tab}`));if(btn.dataset.tab==="relatorio")renderRelatorio();}));
     els.produtoCancelarBtn.addEventListener("click",cancelarEdicao);els.buscaProduto.addEventListener("input",renderProdutos);els.filtroCategoriaProdutos.addEventListener("change",renderProdutos);els.mostrarInativosBtn.addEventListener("click",()=>{showInactive=!showInactive;els.mostrarInativosBtn.textContent=showInactive?"Ocultar inativos":"Mostrar inativos";renderProdutos();});els.recarregarProdutosBtn.addEventListener("click",()=>carregarProdutos().catch(console.error));
-    els.saidaProduto.addEventListener("change",atualizarSubtotal);els.saidaQuantidade.addEventListener("input",atualizarSubtotal);els.saidaAtelier.addEventListener("change",renderCart);els.limparValeBtn.addEventListener("click",limparVale);els.finalizarSaidaBtn.addEventListener("click",finalizarSaida);
+    els.produtoUnidade.addEventListener("change",atualizarUnidades);els.entradaProduto.addEventListener("change",atualizarUnidades);els.saidaProduto.addEventListener("change",()=>{atualizarSubtotal();atualizarUnidades();});els.saidaQuantidade.addEventListener("input",atualizarSubtotal);els.saidaAtelier.addEventListener("change",renderCart);els.limparValeBtn.addEventListener("click",limparVale);els.finalizarSaidaBtn.addEventListener("click",finalizarSaida);
     [els.filtroAtelier,els.filtroDataInicio,els.filtroDataFim,els.filtroCategoriaRelatorio].forEach(el=>el.addEventListener("change",renderRelatorio));els.limparFiltrosBtn.addEventListener("click",()=>{els.filtroAtelier.value="";els.filtroDataInicio.value="";els.filtroDataFim.value="";selectedProductIds.clear();els.filtroCategoriaRelatorio.value="";renderFiltrosProdutos();renderRelatorio();});els.imprimirRelatorioBtn.addEventListener("click",()=>{const rows=getFilteredSaidas();if(!rows.length){alert("Não há saídas para imprimir com os filtros atuais.");return;}abrirImpressao(getRelatorioHtml(rows));});els.recarregarRelatorioBtn.addEventListener("click",()=>carregarSaidas().catch(console.error));
 
     onAuthStateChanged(auth,async user=>{
@@ -558,7 +584,7 @@
             showMessage(els.entradaMessage,"Entrada desativada até a coleção materiaisAtelierEntradas ter permissão de acesso.","error");
           }
           if(falhas.some(f=>f.nome.startsWith("Produtos"))){
-            els.produtosBody.innerHTML='<tr><td colspan="7" class="empty">Sem permissão para consultar produtos.</td></tr>';
+            els.produtosBody.innerHTML='<tr><td colspan="9" class="empty">Sem permissão para consultar produtos.</td></tr>';
             els.produtoSalvarBtn.disabled=true;els.finalizarSaidaBtn.disabled=true;
           }
           if(falhas.some(f=>f.nome.startsWith("Saídas")))els.relatorioBody.innerHTML='<tr><td colspan="8" class="empty">Sem permissão para consultar saídas.</td></tr>';
