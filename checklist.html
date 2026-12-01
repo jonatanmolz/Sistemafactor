@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checklist de Qualidade - SistemaTaloes</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
+  <style>
+    :root{
+      --bg:#f3f5f8;--card:#fff;--text:#17202a;--muted:#667085;--bd:#d8dee8;
+      --primary:#0d6efd;--primary-dark:#0b5ed7;--green:#198754;--red:#dc3545;
+      --yellow:#ffc107;--soft-blue:#eef5ff;--soft-red:#fff1f2;--soft-green:#eefaf3;
+      --shadow:0 8px 24px rgba(16,24,40,.08);--radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:72px 14px 28px}
+    body.auth-loading main{visibility:hidden}
+    main{max-width:1500px;margin:0 auto}
+    h1,h2,h3,h4,p{margin-top:0}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+    .page-head h1{font-size:1.55rem;margin-bottom:4px}.page-head p{color:var(--muted);margin:0;font-size:.92rem}
+    .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font-size:.76rem;font-weight:800;background:#eef2f6;color:#344054}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .tab-btn{border:1px solid var(--bd);background:#fff;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer;color:#344054}
+    .tab-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+    .tab-panel[hidden]{display:none!important}
+    .grid{display:grid;gap:10px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    label{display:block;font-size:.76rem;font-weight:800;color:#344054;margin-bottom:5px}
+    input,select,textarea{width:100%;border:1px solid #cfd6df;border-radius:8px;padding:9px 10px;font:inherit;background:#fff;color:#17202a}
+    textarea{min-height:82px;resize:vertical} input:focus,select:focus,textarea:focus{outline:2px solid rgba(13,110,253,.16);border-color:#86b7fe}
+    button{font:inherit}.btn{border:0;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:disabled{opacity:.55;cursor:not-allowed}.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+    .btn-secondary{background:#e9edf2;color:#182230}.btn-success{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}.btn-outline{background:#fff;color:#344054;border:1px solid var(--bd)}
+    .btn-sm{padding:6px 8px;font-size:.76rem}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.actions.right{justify-content:flex-end}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.section-title h2,.section-title h3{margin:0}.hint{font-size:.78rem;color:var(--muted)}
+    .status{display:none;border-radius:8px;padding:9px 11px;margin-top:10px;font-size:.84rem;font-weight:700}.status.show{display:block}.status.info{background:#eaf4ff;color:#084298}.status.success{background:#d1e7dd;color:#0f5132}.status.warning{background:#fff3cd;color:#664d03}.status.error{background:#f8d7da;color:#842029}
+    .sector-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.sector-btn{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:7px 11px;font-weight:800;cursor:pointer}.sector-btn.active{background:#172b4d;color:#fff;border-color:#172b4d}
+    .process-list{display:flex;flex-direction:column;gap:9px}.process-row{border:1px solid var(--bd);border-radius:10px;background:#fff;padding:10px;display:grid;grid-template-columns:44px minmax(0,1fr) 160px;gap:8px;align-items:end}
+    .process-order{height:38px;border-radius:8px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-weight:900}.process-actions{display:flex;gap:5px;justify-content:flex-end}.empty{border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;padding:22px;text-align:center;color:#64748b}
+    .catalog-search{display:flex;gap:9px;align-items:center;margin:12px 0;flex-wrap:wrap}.catalog-search input{max-width:430px}
+    .catalog-lines,.catalog-models{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-top:12px}
+    .catalog-card{background:#fff;border:1px solid var(--bd);border-radius:11px;overflow:hidden;text-align:left;cursor:pointer;color:inherit;padding:0;box-shadow:0 2px 7px #15243b12}
+    .catalog-card:hover,.catalog-card.selected{border-color:var(--primary);box-shadow:0 0 0 2px #0d6efd25}
+    .catalog-images{height:105px;display:flex;gap:3px;background:#f0f3f7;overflow:hidden;align-items:center;justify-content:center}
+    .catalog-images img{height:100%;min-width:0;flex:1;object-fit:contain;background:#f6f8fa}
+    .catalog-placeholder{color:#94a3b8;font-size:1.6rem}.catalog-card-title{font-size:1.05rem;font-weight:850;padding:10px 10px 2px}
+    .catalog-card-meta{color:#667085;font-size:.75rem;padding:0 10px 11px}.catalog-back{margin:8px 0}.catalog-label{font-weight:800;margin-top:10px}
+    .model-picker{border-top:1px solid var(--bd);padding-top:10px;margin-top:12px}.selection-pill{margin-left:8px}
+    .audit-head{position:sticky;top:58px;z-index:20;background:var(--bg);padding-top:3px}.audit-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.summary-box{border:1px solid var(--bd);border-radius:10px;background:#fff;padding:9px;text-align:center}.summary-box strong{display:block;font-size:1.15rem}.summary-box small{font-size:.67rem;text-transform:uppercase;font-weight:800;color:var(--muted)}
+    .audit-list{display:flex;flex-direction:column;gap:10px}.audit-item{border:1px solid var(--bd);border-left:6px solid #94a3b8;border-radius:10px;background:#fff;padding:11px}.audit-item.status-ok{border-left-color:var(--green);background:var(--soft-green)}.audit-item.status-nc{border-left-color:var(--red);background:var(--soft-red)}.audit-item.status-na{border-left-color:#6c757d}
+    .audit-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.audit-top h4{margin:0 0 3px}.audit-pattern{font-size:.82rem;color:#344054;margin:6px 0}.audit-note{font-size:.75rem;color:var(--muted)}
+    .status-buttons{display:flex;gap:6px;flex-wrap:wrap}.status-choice{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 9px;font-weight:800;cursor:pointer;font-size:.78rem}.status-choice.active.ok{background:var(--green);border-color:var(--green);color:#fff}.status-choice.active.nc{background:var(--red);border-color:var(--red);color:#fff}.status-choice.active.na{background:#6c757d;border-color:#6c757d;color:#fff}
+    .audit-fields{display:grid;grid-template-columns:1.5fr 1fr;gap:9px;margin-top:9px}.photo-box{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;background:#fff}.photo-box input{padding:5px;border:0}.photo-help{font-size:.7rem;color:var(--muted);margin-top:3px}.preview-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.preview-thumb{width:62px;height:62px;border-radius:7px;object-fit:cover;border:1px solid var(--bd)}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.metric{border:1px solid var(--bd);border-radius:10px;padding:11px;background:#fff}.metric small{display:block;color:var(--muted);font-weight:800;text-transform:uppercase;font-size:.65rem}.metric strong{font-size:1.35rem;display:block;margin-top:3px}
+    .table-wrap{overflow:auto;border:1px solid var(--bd);border-radius:10px;background:#fff}.report-table{width:100%;border-collapse:collapse;min-width:980px;font-size:.79rem}.report-table th,.report-table td{border-bottom:1px solid #e5e9ef;padding:8px;text-align:center;white-space:nowrap}.report-table th{background:#f2f4f7;position:sticky;top:0;z-index:2}.report-table td.left{text-align:left;white-space:normal}.badge{display:inline-flex;border-radius:999px;padding:4px 7px;font-size:.7rem;font-weight:900}.badge-ok{background:#d1e7dd;color:#0f5132}.badge-nc{background:#f8d7da;color:#842029}.badge-na{background:#e9ecef;color:#495057}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:5000;display:none;align-items:center;justify-content:center;padding:14px}.modal-overlay.show{display:flex}.modal{width:min(980px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.modal-head{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--bd);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;z-index:3}.modal-body{padding:14px}.modal-process{border:1px solid var(--bd);border-radius:9px;padding:9px;margin-bottom:8px}.modal-process.nc{border-left:5px solid var(--red)}.modal-process.ok{border-left:5px solid var(--green)}.evidence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}.evidence-grid a{display:block}.evidence-grid img{width:100%;height:100px;object-fit:cover;border:1px solid var(--bd);border-radius:8px}
+
+    /* Modal de trabalho: otimizado para uso com uma mão no celular */
+    body.work-modal-open{overflow:hidden}
+    .work-modal{z-index:4900;padding:10px}
+    .work-modal .modal{width:min(960px,100%);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden}
+    .work-modal .modal-head{flex:none;gap:10px}
+    .work-modal .modal-body{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:10px}
+    .work-modal .modal-head strong{font-size:1.05rem}
+    .work-modal .modal-head .btn{min-height:42px}
+    .work-modal .card{box-shadow:none;margin:0;border:0;padding:8px}
+    .work-modal .audit-head{position:static}
+    .work-modal .status-choice{min-height:48px;flex:1;font-size:.87rem;touch-action:manipulation}
+    .work-modal .status-buttons{width:100%}
+    .work-modal .audit-top{flex-direction:column;gap:8px}
+    .work-modal .audit-item{padding:12px}
+    .work-modal .audit-item h4{font-size:1rem}
+    .work-modal .audit-fields{grid-template-columns:1fr}
+    .work-modal .audit-fields textarea{min-height:70px}
+    .work-modal .audit-fields input[type=file]{max-width:100%;font-size:1rem}
+    .work-modal .audit-actions{position:sticky;bottom:0;z-index:2;background:#fff;padding:12px 4px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .work-modal .audit-actions button{min-height:50px;margin:0;font-size:.83rem}
+    .work-modal .route-actions{position:sticky;bottom:0;background:#fff;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+    .work-modal .process-row input{min-height:44px}
+    .work-modal .process-actions button{min-height:43px}
+    .modal-context{background:#eef5ff;border:1px solid #cfdef8;border-radius:9px;padding:9px 11px;margin-bottom:10px;font-weight:800}
+    .modal-setup{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end;margin-bottom:10px}
+    .modal-setup label{font-size:.75rem}
+    .modal-setup input,.modal-setup select{min-height:46px}
+    @media(max-width:650px){
+      .work-modal{padding:0}
+      .work-modal .modal{height:100dvh;max-height:100dvh;border-radius:0;width:100%}
+      .work-modal .modal-body{padding:9px}
+      .work-modal .modal-head{padding:10px 12px}
+      .work-modal .audit-summary{gap:5px}
+      .work-modal .summary-box{padding:7px 3px}
+      .work-modal .audit-head{padding:5px}
+      .work-modal .audit-actions{grid-template-columns:1fr 1fr}
+      .work-modal .audit-actions button{padding:9px 5px;font-size:.76rem}
+      .work-modal .process-row{grid-template-columns:32px minmax(0,1fr)}
+      .work-modal .process-actions{grid-column:1/-1}
+      .work-modal .process-actions button{flex:1}
+      .modal-setup{grid-template-columns:1fr}
+    }
+    .hidden{display:none!important}.danger-text{color:#b42318;font-weight:800}.success-text{color:#087443;font-weight:800}
+    @media(max-width:1000px){.grid-4,.grid-3{grid-template-columns:1fr 1fr}.process-row{grid-template-columns:38px minmax(0,1fr) 150px}.process-row .wide{grid-column:span 2}.process-actions{grid-column:1/-1}.audit-fields{grid-template-columns:1fr}.metrics,.audit-summary{grid-template-columns:1fr 1fr}}
+    @media(max-width:650px){body{padding-left:8px;padding-right:8px}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.process-row{grid-template-columns:38px minmax(0,1fr)}.process-actions{grid-column:2/-1}.process-row .wide{grid-column:1/-1}.page-head{flex-direction:column}.metrics,.audit-summary{grid-template-columns:1fr 1fr}.audit-top{flex-direction:column}.tab-btn{flex:1 1 auto}.card{padding:10px}}
+    @media print{body{background:#fff;padding:0}.sistema-topbar,.sistema-menu-drawer,.sistema-menu-overlay,.tabs,.no-print,.report-filters{display:none!important}.card{box-shadow:none;border:0}.report-table{min-width:0;font-size:9pt}.report-table th,.report-table td{padding:5px}.report-table th:last-child,.report-table td:last-child{display:none}}
+  </style>
+  <script src="navegacao.js"></script>
+</head>
+<body class="auth-loading">
+<main>
+  <div class="page-head">
+    <div>
+      <h1>Checklist de Qualidade</h1>
+      <p>Roteiro por modelo, auditoria por setor e histórico de inconformidades.</p>
+    </div>
+    <span class="pill" id="userBadge">Validando acesso...</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Checklist de qualidade">
+    <button class="tab-btn active" type="button" data-main-tab="registro">1. Registro de processo</button>
+    <button class="tab-btn" type="button" data-main-tab="checklist">2. Checklist</button>
+    <button class="tab-btn" type="button" data-main-tab="relatorio">3. Relatório</button>
+  </div>
+
+  <section id="tabRegistro" class="tab-panel">
+    <div class="card">
+      <div class="section-title">
+        <div><h2>Roteiro do modelo</h2><div class="hint">O roteiro é salvo dentro do documento da ficha técnica em <strong>fotosModelos</strong>, sem alterar preços, talões ou movimentações.</div></div>
+        <a class="btn btn-outline btn-sm no-print" id="openFichaButton" href="fichatecnica.html">Abrir Ficha Técnica</a>
+      </div>
+      <div class="grid grid-2">
+        <div><label for="routeModel">Modelo (linha.modelo)</label><input id="routeModel" list="modelsList" placeholder="Ex.: 9100.123" autocomplete="off"></div>
+        <div><label>&nbsp;</label><div class="actions"><button class="btn btn-primary" type="button" id="loadRouteButton">Carregar roteiro</button><button class="btn btn-outline" type="button" id="copyRouteButton">Copiar de outro modelo</button></div></div>
+      </div>
+      <datalist id="modelsList"></datalist>
+      <div class="model-picker" id="routePicker">
+        <div class="catalog-label">Selecione uma linha e depois o modelo</div>
+        <div class="catalog-search"><input id="routeSearch" placeholder="Buscar linha ou modelo..." autocomplete="off"><span class="pill" id="routeCatalogStatus">Carregando modelos...</span></div>
+        <div id="routeCatalog"></div>
+      </div>
+      <div id="routeMessage" class="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card" id="routeEditorCard">
+      <div class="section-title"><div><h3 id="routeTitle">Selecione um modelo</h3><div id="routeMeta" class="hint">Cadastre as etapas que devem ser verificadas em cada setor.</div></div><span id="routeCount" class="pill">0 processos</span></div>
+      <div class="sector-tabs" id="routeSectorTabs">
+        <button class="sector-btn active" data-route-sector="corte" type="button">Corte</button>
+        <button class="sector-btn" data-route-sector="costura" type="button">Costura</button>
+        <button class="sector-btn" data-route-sector="montagem" type="button">Montagem</button>
+      </div>
+      <div id="routeReadOnly" class="status warning">Seu perfil pode consultar o roteiro, mas apenas Admin/Super podem alterá-lo.</div>
+      <div id="processList" class="process-list"></div>
+      <div class="actions right" style="margin-top:10px">
+        <button class="btn btn-secondary" type="button" id="addProcessButton">+ Adicionar processo</button>
+        <button class="btn btn-primary" type="button" id="saveRouteButton">Salvar roteiro do modelo</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tabChecklist" class="tab-panel" hidden>
+    <div class="card audit-head">
+      <div class="section-title"><div><h2>Novo checklist</h2><div class="hint">Selecione a linha e toque no modelo. No modal, escolha primeiro o setor e depois o ateliê cadastrado para carregar os processos.</div></div><span id="auditModelRouteInfo" class="pill">Nenhum roteiro carregado</span></div>
+      <div class="grid grid-2 audit-legacy-fields" hidden>
+        <div><label for="auditAtelier">1. Ateliê / local</label><input id="auditAtelier" list="ateliersList" placeholder="Escolha ou digite o ateliê" autocomplete="off"></div>
+        <div><label for="auditWhatsapp">WhatsApp (legado, não utilizado)</label><input id="auditWhatsapp" inputmode="tel" placeholder="55 51 99999-9999"></div>
+      </div>
+      <div class="model-picker" id="auditPicker">
+        <div class="catalog-label">Escolha a linha e o modelo</div>
+        <div class="catalog-search"><input id="auditSearch" placeholder="Buscar linha ou modelo..." autocomplete="off"><span class="pill" id="auditCatalogStatus">Selecione um modelo</span></div>
+        <div id="auditCatalog"></div>
+      </div>
+      <div class="grid grid-2 audit-legacy-fields" style="margin-top:10px" hidden>
+        <div><label for="auditModel">Modelo selecionado</label><input id="auditModel" list="modelsList" placeholder="Selecione acima ou digite linha.modelo" autocomplete="off"></div>
+        <div><label for="auditSector">3. Setor a conferir</label><select id="auditSector"><option value="corte">Corte</option><option value="costura">Costura</option><option value="montagem">Montagem</option></select></div>
+      </div>
+      <datalist id="ateliersList"></datalist>
+      <div class="actions audit-legacy-fields" style="margin-top:10px" hidden><button class="btn btn-primary" id="startAuditButton" type="button">Carregar checklist</button><button class="btn btn-outline" id="clearAuditButton" type="button">Limpar</button></div>
+      <div id="auditMessage" class="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card" id="auditCard">
+      <div class="audit-summary">
+        <div class="summary-box"><strong id="auditTotal">0</strong><small>Processos</small></div>
+        <div class="summary-box"><strong id="auditOk">0</strong><small>OK</small></div>
+        <div class="summary-box"><strong id="auditNc">0</strong><small>Inconformidades</small></div>
+        <div class="summary-box"><strong id="auditPending">0</strong><small>Pendentes</small></div>
+      </div>
+      <div id="auditList" class="audit-list"><div class="empty">Carregue um modelo e setor para iniciar.</div></div>
+      <div class="actions right" style="margin-top:12px">
+        <button class="btn btn-success" id="saveAuditButton" type="button" disabled>Salvar checklist</button>
+        <button class="btn btn-primary" id="saveWhatsAuditButton" type="button" disabled>Salvar e compartilhar PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tabRelatorio" class="tab-panel" hidden>
+    <div class="card report-filters">
+      <div class="section-title"><div><h2>Relatório de qualidade</h2><div class="hint">Filtre por período, modelo, ateliê/local, setor ou situação.</div></div><div class="actions"><button class="btn btn-outline" type="button" id="reloadReportsButton">Atualizar</button><button class="btn btn-outline" type="button" id="printReportsButton">Imprimir</button></div></div>
+      <div class="grid grid-4">
+        <div><label for="reportFrom">De</label><input type="date" id="reportFrom"></div>
+        <div><label for="reportTo">Até</label><input type="date" id="reportTo"></div>
+        <div><label for="reportModel">Modelo</label><input id="reportModel" placeholder="linha.modelo"></div>
+        <div><label for="reportAtelier">Ateliê / local</label><input id="reportAtelier" placeholder="Nome"></div>
+        <div><label for="reportSector">Setor</label><select id="reportSector"><option value="">Todos</option><option value="corte">Corte</option><option value="costura">Costura</option><option value="montagem">Montagem</option></select></div>
+        <div><label for="reportStatus">Situação</label><select id="reportStatus"><option value="">Todos</option><option value="conforme">Conforme</option><option value="inconforme">Com inconformidade</option></select></div>
+        <div><label for="reportReviewer">Revisor</label><input id="reportReviewer" placeholder="Nome ou e-mail"></div>
+        <div><label>&nbsp;</label><button class="btn btn-primary" type="button" id="applyReportFilters">Aplicar filtros</button></div>
+      </div>
+      <div id="reportMessage" class="status" aria-live="polite"></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><small>Checklists</small><strong id="metricAudits">0</strong></div>
+      <div class="metric"><small>Conformidade</small><strong id="metricCompliance">0%</strong></div>
+      <div class="metric"><small>Inconformidades</small><strong id="metricNc">0</strong></div>
+      <div class="metric"><small>Locais com NC</small><strong id="metricAteliersNc">0</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="report-table">
+          <thead><tr><th>Data</th><th>Modelo</th><th>Setor</th><th>Ateliê / local</th><th>Revisor</th><th>OK</th><th>NC</th><th>Conformidade</th><th>Situação</th><th>Ações</th></tr></thead>
+          <tbody id="reportTableBody"><tr><td colspan="10">Carregando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="copyRouteModal">
+  <section class="modal" style="width:min(650px,96vw)">
+    <div class="modal-head"><strong>Copiar roteiro de outro modelo</strong><button class="btn btn-outline btn-sm" type="button" data-close-modal="copyRouteModal">Fechar</button></div>
+    <div class="modal-body">
+      <p class="hint">O roteiro do modelo de origem substituirá o rascunho atual. Nada será salvo até clicar em “Salvar roteiro do modelo”.</p>
+      <label for="copySourceModel">Modelo de origem</label><input id="copySourceModel" list="modelsList" placeholder="linha.modelo">
+      <div class="actions right" style="margin-top:10px"><button class="btn btn-primary" type="button" id="confirmCopyRouteButton">Copiar roteiro</button></div>
+      <div id="copyRouteMessage" class="status"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="reportDetailModal">
+  <section class="modal">
+    <div class="modal-head"><div><strong id="detailTitle">Detalhes do checklist</strong><div id="detailSubtitle" class="hint"></div></div><button class="btn btn-outline btn-sm" type="button" data-close-modal="reportDetailModal">Fechar</button></div>
+    <div class="modal-body">
+      <div id="detailSummary" class="metrics"></div>
+      <div id="detailProcesses"></div>
+      <div class="actions right no-print" style="margin-top:10px"><button class="btn btn-primary" id="detailWhatsappButton" type="button">Compartilhar PDF</button></div>
+    </div>
+  </section>
+</div>
+
+
+<div class="modal-overlay work-modal" id="routeWorkModal" role="dialog" aria-modal="true" aria-labelledby="routeWorkTitle">
+ <div class="modal"><div class="modal-head"><strong id="routeWorkTitle">Cadastro de processos</strong><button type="button" class="btn btn-outline btn-sm" id="closeRouteWork">✕ Fechar</button></div>
+ <div class="modal-body" id="routeWorkBody"><div class="modal-context" id="routeWorkContext"></div></div></div>
+</div>
+<div class="modal-overlay work-modal" id="auditWorkModal" role="dialog" aria-modal="true" aria-labelledby="auditWorkTitle">
+ <div class="modal"><div class="modal-head"><strong id="auditWorkTitle">Checklist</strong><button type="button" class="btn btn-outline btn-sm" id="closeAuditWork">✕ Fechar</button></div>
+ <div class="modal-body" id="auditWorkBody">
+  <div class="modal-context" id="auditWorkContext"></div>
+  <div class="modal-setup"><div><label for="workSector">1. Setor</label><select id="workSector"><option value="">Selecione o setor</option><option value="corte">Corte</option><option value="costura">Costura</option><option value="montagem">Montagem</option></select></div><div><label for="workAtelier">2. Ateliê / responsável do setor</label><select id="workAtelier" disabled><option value="">Selecione primeiro o setor</option></select></div><div><button class="btn btn-primary" type="button" id="workLoadAudit" style="width:100%;min-height:48px">Carregar processos</button></div></div><div class="hint" id="workAuditHint" aria-live="polite">Selecione primeiro o setor, depois o responsável.</div>
+ </div></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js';
+  import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js';
+  import { getFirestore, doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, query, where, orderBy, limit, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js';
+  import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-storage.js';
+
+  const firebaseConfig={apiKey:'AIzaSyCLb8BeZODM8vMynaIXINx4AN_P8snTBk8',authDomain:'sistemataloes.firebaseapp.com',projectId:'sistemataloes',storageBucket:'sistemataloes.firebasestorage.app',messagingSenderId:'684534379685',appId:'1:684534379685:web:ac0f831c26991ac059094c'};
+  const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
+
+  const VIEW_LEVELS=new Set(['05','06','07']);
+  const ROUTE_EDIT_LEVELS=new Set(['05','07']);
+  const AUDIT_LEVELS=new Set(['05','06','07']);
+  const SECTORS={corte:'Corte',costura:'Costura',montagem:'Montagem'};
+  const MAX_ROUTE_ROWS=80,MAX_PHOTOS_PER_NC=3,MAX_SOURCE_BYTES=25*1024*1024,MAX_UPLOAD_BYTES=5*1024*1024;
+  const $=id=>document.getElementById(id);
+  const ui={
+    userBadge:$('userBadge'),routeModel:$('routeModel'),modelsList:$('modelsList'),loadRouteButton:$('loadRouteButton'),copyRouteButton:$('copyRouteButton'),openFichaButton:$('openFichaButton'),routeMessage:$('routeMessage'),routeTitle:$('routeTitle'),routeMeta:$('routeMeta'),routeCount:$('routeCount'),routeReadOnly:$('routeReadOnly'),processList:$('processList'),addProcessButton:$('addProcessButton'),saveRouteButton:$('saveRouteButton'),
+    auditModel:$('auditModel'),auditSector:$('auditSector'),auditAtelier:$('auditAtelier'),auditWhatsapp:$('auditWhatsapp'),ateliersList:$('ateliersList'),startAuditButton:$('startAuditButton'),clearAuditButton:$('clearAuditButton'),auditMessage:$('auditMessage'),auditModelRouteInfo:$('auditModelRouteInfo'),auditTotal:$('auditTotal'),auditOk:$('auditOk'),auditNc:$('auditNc'),auditPending:$('auditPending'),auditList:$('auditList'),saveAuditButton:$('saveAuditButton'),saveWhatsAuditButton:$('saveWhatsAuditButton'),
+    reportFrom:$('reportFrom'),reportTo:$('reportTo'),reportModel:$('reportModel'),reportAtelier:$('reportAtelier'),reportSector:$('reportSector'),reportStatus:$('reportStatus'),reportReviewer:$('reportReviewer'),applyReportFilters:$('applyReportFilters'),reloadReportsButton:$('reloadReportsButton'),printReportsButton:$('printReportsButton'),reportMessage:$('reportMessage'),reportTableBody:$('reportTableBody'),metricAudits:$('metricAudits'),metricCompliance:$('metricCompliance'),metricNc:$('metricNc'),metricAteliersNc:$('metricAteliersNc'),
+    copyRouteModal:$('copyRouteModal'),copySourceModel:$('copySourceModel'),confirmCopyRouteButton:$('confirmCopyRouteButton'),copyRouteMessage:$('copyRouteMessage'),reportDetailModal:$('reportDetailModal'),detailTitle:$('detailTitle'),detailSubtitle:$('detailSubtitle'),detailSummary:$('detailSummary'),detailProcesses:$('detailProcesses'),detailWhatsappButton:$('detailWhatsappButton')
+  };
+
+  let currentUser=null,userLevel='',userName='',canEditRoute=false,canAudit=false,busy=false;
+  let models=[],extrasById=new Map(),ateliers=[],atelierDirectory=[],sectorUsersCache=new Map(),catalogState={route:{line:'',search:''},audit:{line:'',search:''}};
+  let activeRouteModel='',activeRouteSector='corte',savedRoute=emptyRoute(),draftRoute=emptyRoute();
+  let workModal=null;
+  let auditState=null,reports=[],filteredReports=[],selectedReport=null,reportsLoaded=false;
+
+  function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+  function text(v){return String(v??'').trim()}
+  function normal(v){return text(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+  function newId(prefix='id'){const v=(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;return `${prefix}-${v}`}
+  function deepClone(v){return JSON.parse(JSON.stringify(v))}
+  function emptyRoute(){return {corte:[],costura:[],montagem:[]}}
+  function showMessage(el,type,msg){el.textContent=msg;el.className=`status show ${type}`}
+  function clearMessage(el){el.textContent='';el.className='status'}
+  function readableError(err){if(err?.code==='permission-denied'||err?.code==='storage/unauthorized')return 'Permissão negada pelo Firebase. Será necessário liberar as novas coleções/caminhos nas regras.';return err?.message||'Erro inesperado.'}
+  function routeDirty(){return JSON.stringify(savedRoute)!==JSON.stringify(draftRoute)}
+  function sectorLabel(k){return SECTORS[k]||k}
+  function validModelId(v){return /^\d{2,6}\.\d{1,8}$/.test(text(v).replace(/\s+/g,''))}
+  function safeModelId(v){return text(v).replace(/\s+/g,'')}
+  function formatDateTime(v){if(!v)return '-';let d;if(typeof v?.toDate==='function')d=v.toDate();else d=new Date(v);return Number.isNaN(d.getTime())?'-':d.toLocaleString('pt-BR')}
+  function formatDate(v){if(!v)return '-';let d;if(typeof v?.toDate==='function')d=v.toDate();else d=new Date(v);return Number.isNaN(d.getTime())?'-':d.toLocaleDateString('pt-BR')}
+  function formatPct(n){return `${Math.round(Number(n)||0)}%`}
+  function cleanPhone(v){let d=text(v).replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;return d}
+
+  function normalizeRoute(data){
+    const source=data&&typeof data==='object'?data:{};const out=emptyRoute();
+    for(const sector of Object.keys(SECTORS)){
+      const rows=Array.isArray(source[sector])?source[sector]:[];
+      out[sector]=rows.slice(0,MAX_ROUTE_ROWS).filter(x=>x&&typeof x==='object').map((r,i)=>({
+        id:text(r.id||`processo-legado-${i}`).slice(0,100),processo:text(r.processo).slice(0,160)
+      }));
+    }
+    return out;
+  }
+
+  async function loadModels(){
+    const snap=await getDocs(collection(db,'fotosModelos'));
+    extrasById=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    models=snap.docs.map(d=>d.id).sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true,sensitivity:'base'}));
+    ui.modelsList.innerHTML=models.map(id=>`<option value="${esc(id)}"></option>`).join('');renderCatalog('route');renderCatalog('audit');
+  }
+
+  function catalogPhotos(id){const fotos=extrasById.get(id)?.fotos;return Array.isArray(fotos)?fotos.filter(f=>f&&typeof f.url==='string'&&/^https:\/\//.test(f.url)).slice(0,3):[]}
+  function galleryFor(ids){const urls=ids.flatMap(id=>catalogPhotos(id).map(p=>p.url)).slice(0,3);return `<div class="catalog-images">${urls.length?urls.map(url=>`<img src="${esc(url)}" loading="lazy" alt="Foto do modelo">`).join(''):'<span class="catalog-placeholder">▧</span>'}</div>`}
+  function renderCatalog(which){
+    const root=$(which+'Catalog'),st=catalogState[which],status=$(which+'CatalogStatus');if(!root)return;
+    const lines=[...new Set(models.map(id=>id.split('.')[0]))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+    if(!models.length){root.innerHTML='<div class="empty">Ainda não há modelos disponíveis na ficha técnica.</div>';status.textContent='0 modelos';return}
+    const q=normal(st.search),matching=models.filter(id=>normal(id).includes(q));
+    if(!st.line){const visible=lines.filter(line=>!q||normal(line).includes(q)||matching.some(id=>id.startsWith(line+'.')));
+      root.innerHTML=`<div class="hint">${visible.length} linha(s) cadastrada(s) — clique para visualizar modelos.</div><div class="catalog-lines">${visible.map(line=>{const ids=models.filter(id=>id.startsWith(line+'.'));return `<button class="catalog-card" type="button" data-catalog-line="${esc(line)}">${galleryFor(ids)}<div class="catalog-card-title">Linha ${esc(line)}</div><div class="catalog-card-meta">${ids.length} modelo(s)</div></button>`}).join('')}</div>`;status.textContent=`${lines.length} linhas`;
+    }else{
+      const ids=models.filter(id=>id.startsWith(st.line+'.')&&(!q||normal(id).includes(q)||normal(st.line).includes(q)));
+      const selected=$(which==='route'?'routeModel':'auditModel').value;
+      root.innerHTML=`<button class="btn btn-outline btn-sm catalog-back" type="button" data-catalog-back="1">← Voltar às linhas</button><div class="hint">Linha ${esc(st.line)} · ${ids.length} modelo(s)</div><div class="catalog-models">${ids.map(id=>`<button class="catalog-card ${selected===id?'selected':''}" type="button" data-catalog-model="${esc(id)}">${galleryFor([id])}<div class="catalog-card-title">Modelo ${esc(id)}</div><div class="catalog-card-meta">${catalogPhotos(id).length?'Com foto':'Sem foto cadastrada'}</div></button>`).join('')}</div>`;status.textContent=`Linha ${st.line}`;
+    }
+  }
+  async function selectCatalogModel(which,id){
+    if(which==='route'){$('routeModel').value=id;await openRoute();if(activeRouteModel===id)showWorkModal('route')}else{
+      if(auditState&&auditState.rows.some(r=>r.status)&&!confirm('Descartar a inspeção iniciada para selecionar outro modelo?'))return;
+      if(auditState){cleanupAuditPreviews();auditState=null;ui.auditList.innerHTML='';} $('auditModel').value=id;clearMessage(ui.auditMessage);showWorkModal('audit');resetAuditModalForModel();
+    }
+    renderCatalog(which);
+  }
+  function showWorkModal(which){
+    const modal=$(which==='route'?'routeWorkModal':'auditWorkModal');
+    if(which==='route'){$('routeWorkContext').textContent=`Modelo ${activeRouteModel} · cadastre os processos por setor`;}
+    else{$('auditWorkContext').textContent=`Modelo ${ui.auditModel.value}`;}
+    document.querySelectorAll('.work-modal.show').forEach(m=>m.classList.remove('show'));
+    modal.classList.add('show');workModal=which;document.body.classList.add('work-modal-open');
+    modal.querySelector('.modal-body').scrollTop=0;
+  }
+  function closeWorkModal(which,{force=false}={}){
+    if(!force&&busy)return false;
+    if(!force&&which==='route'&&routeDirty()&&!confirm('Existem processos não salvos. Fechar sem salvar?'))return false;
+    if(!force&&which==='audit'&&auditState?.rows.some(r=>r.status)&&!confirm('O checklist ainda não foi salvo. Fechar e manter o rascunho nesta página?'))return false;
+    $(which==='route'?'routeWorkModal':'auditWorkModal').classList.remove('show');
+    workModal=null;document.body.classList.remove('work-modal-open');return true;
+  }
+  function setupWorkModals(){
+    $('routeWorkBody').append($('routeMessage'),$('routeEditorCard'));
+    $('auditWorkBody').append($('auditMessage'),$('auditCard'));
+    $('auditCard').querySelector('.actions.right').classList.add('audit-actions');
+    $('routeEditorCard').querySelector('.actions.right')?.classList.add('route-actions');
+    $('closeRouteWork').addEventListener('click',()=>closeWorkModal('route'));
+    $('closeAuditWork').addEventListener('click',()=>closeWorkModal('audit'));
+    $('workAtelier').addEventListener('change',()=>loadSelectedAuditProcesses());
+    $('workSector').addEventListener('change',async()=>{
+      auditSelectionSequence++;
+      const sector=$('workSector').value;
+      $('workAuditHint').textContent=sector?'Carregando responsáveis cadastrados...':'Escolha um setor para listar os responsáveis.';
+      await loadSectorUsers(sector);
+    });
+    $('workLoadAudit').addEventListener('click',()=>loadSelectedAuditProcesses(true));
+  }
+  let auditSelectionSequence=0;
+  const USER_SECTOR_LEVEL={corte:'02',costura:'03',montagem:'04'};
+  async function loadSectorUsers(sector){
+    const selector=$('workAtelier'),token=auditSelectionSequence;
+    selector.disabled=true;selector.innerHTML='<option value="">Carregando...</option>';
+    if(!USER_SECTOR_LEVEL[sector]){selector.innerHTML='<option value="">Selecione o setor</option>';return}
+    try{
+      // A coleção Usuario já é usada pelo cadastro de usuários do Factor.
+      // Uma consulta de nivelAcesso evita ler documentos dos demais perfis.
+      let entries=sectorUsersCache.get(sector);
+      if(!entries){
+        const snap=await getDocs(query(collection(db,'Usuario'),where('nivelAcesso','==',USER_SECTOR_LEVEL[sector])));
+        entries=snap.docs.map(d=>({id:d.id,nome:text(d.data().Nome||d.id)})).filter(e=>e.nome).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+        sectorUsersCache.set(sector,entries);
+      }
+      if(token!==auditSelectionSequence||$('workSector').value!==sector)return;
+      selector.innerHTML='<option value="">Selecione o responsável</option>'+entries.map(e=>`<option value="${esc(e.nome)}">${esc(e.nome)}</option>`).join('');
+      selector.disabled=!entries.length;
+      $('workAuditHint').textContent=entries.length?`${entries.length} responsável(is) cadastrado(s) para ${sectorLabel(sector)}.`:`Nenhum usuário de nível ${USER_SECTOR_LEVEL[sector]} encontrado.`;
+    }catch(err){
+      if(token!==auditSelectionSequence)return;
+      selector.innerHTML='<option value="">Erro ao carregar usuários</option>';
+      $('workAuditHint').textContent='Não foi possível consultar usuários do setor: '+readableError(err)+'. Confira as regras de leitura da coleção Usuario.';
+    }
+  }
+  function resetAuditModalForModel(){
+    auditSelectionSequence++;
+    $('workAtelier').innerHTML='<option value="">Selecione primeiro o setor</option>';
+    $('workAtelier').disabled=true;
+    ui.auditAtelier.value='';ui.auditWhatsapp.value='';$('workSector').value='';
+    ui.auditSector.value='corte';ui.auditModelRouteInfo.textContent='Aguardando setor e ateliê';
+    ui.auditList.innerHTML='<div class="empty">Escolha o setor e o responsável para mostrar todos os processos do modelo.</div>';
+    $('workAuditHint').textContent='Selecione primeiro o setor.';
+    ui.saveAuditButton.disabled=true;ui.saveWhatsAuditButton.disabled=true;updateAuditSummary();
+    $('workSector').focus();
+  }
+  async function loadSelectedAuditProcesses(force=false){
+    const place=text($('workAtelier').value),sector=$('workSector').value;
+    if(!place||!sector){
+      if(force) $('workAuditHint').textContent='Escolha o setor e o responsável antes de continuar.';
+      return;
+    }
+    if(auditState?.rows.some(r=>r.status) && (auditState.atelier!==place||auditState.sector!==sector) && !confirm('Alterar o ateliê ou setor descartará as avaliações ainda não salvas. Continuar?')){
+      $('workAtelier').value=auditState.atelier;$('workSector').value=auditState.sector;return;
+    }
+    const seq=++auditSelectionSequence;
+    ui.auditAtelier.value=place;ui.auditSector.value=sector;ui.auditWhatsapp.value='';
+    $('workAuditHint').textContent='Carregando processos...';
+    if(auditState){cleanupAuditPreviews();auditState=null;}
+    await startAudit();
+    if(seq!==auditSelectionSequence)return;
+    if(auditState){$('workAuditHint').textContent=`${auditState.rows.length} processo(s) de ${sectorLabel(sector)} para avaliar.`;}
+    else {$('workAuditHint').textContent=ui.auditMessage.textContent||'Não há roteiro cadastrado para este setor.';ui.auditList.innerHTML='<div class="empty">Nenhum processo disponível. Confira se este modelo possui roteiro cadastrado no setor escolhido.</div>';ui.saveAuditButton.disabled=true;ui.saveWhatsAuditButton.disabled=true;updateAuditSummary();}
+  }
+  function setupCatalog(){for(const which of ['route','audit']){
+    $(which+'Search').addEventListener('input',e=>{catalogState[which].search=e.target.value;renderCatalog(which)});
+    $(which+'Catalog').addEventListener('click',e=>{const line=e.target.closest('[data-catalog-line]'),back=e.target.closest('[data-catalog-back]'),model=e.target.closest('[data-catalog-model]');if(line){catalogState[which].line=line.dataset.catalogLine;renderCatalog(which)}else if(back){catalogState[which].line='';renderCatalog(which)}else if(model)selectCatalogModel(which,model.dataset.catalogModel)});
+  }
+    
+  }
+
+  async function loadAteliers(){
+    atelierDirectory=[];ateliers=[];
+    try{
+      const snap=await getDocs(collection(db,'checklistAtelieres'));
+      atelierDirectory=snap.docs.map(d=>({id:d.id,...d.data()}));
+      ateliers.push(...atelierDirectory.map(a=>text(a.nome)).filter(Boolean));
+    }catch(err){console.warn('Diretório de ateliês ainda não disponível',err)}
+    ateliers=[...new Set(ateliers)].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true,sensitivity:'base'}));
+    ui.ateliersList.innerHTML=ateliers.map(n=>`<option value="${esc(n)}"></option>`).join('');
+  }
+
+  function setupTabs(){
+    document.querySelectorAll('[data-main-tab]').forEach(btn=>btn.addEventListener('click',()=>selectMainTab(btn.dataset.mainTab)));
+    document.querySelectorAll('[data-route-sector]').forEach(btn=>btn.addEventListener('click',()=>{activeRouteSector=btn.dataset.routeSector;document.querySelectorAll('[data-route-sector]').forEach(b=>b.classList.toggle('active',b===btn));renderRouteEditor()}));
+    document.querySelectorAll('[data-close-modal]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.closeModal).classList.remove('show')));
+    [ui.copyRouteModal,ui.reportDetailModal].forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+  }
+  function selectMainTab(name){
+    const map={registro:$('tabRegistro'),checklist:$('tabChecklist'),relatorio:$('tabRelatorio')};
+    Object.entries(map).forEach(([k,v])=>v.hidden=k!==name);
+    document.querySelectorAll('[data-main-tab]').forEach(b=>b.classList.toggle('active',b.dataset.mainTab===name));
+    if(name==='relatorio'&&!reportsLoaded)loadReports();
+  }
+
+  async function loadRoute(modelId,{silent=false}={}){
+    const id=safeModelId(modelId);
+    if(!validModelId(id)){if(!silent)showMessage(ui.routeMessage,'warning','Informe o modelo no formato linha.modelo.');return null}
+    try{
+      const snap=await getDoc(doc(db,'fotosModelos',id));
+      if(!snap.exists()){if(!silent)showMessage(ui.routeMessage,'warning','Este modelo ainda não possui documento de ficha técnica em fotosModelos.');return null}
+      extrasById.set(id,snap.data());
+      const route=normalizeRoute(snap.data().roteiroQualidade);
+      return {id,route,data:snap.data()};
+    }catch(err){if(!silent)showMessage(ui.routeMessage,'error','Erro ao carregar roteiro: '+readableError(err));return null}
+  }
+
+  async function openRoute(){
+    if(routeDirty()&&!confirm('Há alterações não salvas no roteiro atual. Deseja descartá-las?'))return;
+    const loaded=await loadRoute(ui.routeModel.value);if(!loaded)return;
+    activeRouteModel=loaded.id;savedRoute=deepClone(loaded.route);draftRoute=deepClone(loaded.route);ui.routeModel.value=loaded.id;
+    renderRouteEditor();clearMessage(ui.routeMessage);
+    const who=loaded.data.roteiroQualidadeAtualizadoPor;const when=loaded.data.roteiroQualidadeAtualizadoEm;
+    ui.routeMeta.textContent=who?`Última atualização: ${who}${when?' em '+formatDateTime(when):''}.`:'Este modelo ainda não possui roteiro de qualidade salvo.';
+  }
+
+  function renderRouteEditor(){
+    const rows=draftRoute[activeRouteSector]||[];
+    ui.routeTitle.textContent=activeRouteModel?`Modelo ${activeRouteModel} · ${sectorLabel(activeRouteSector)}`:'Selecione um modelo';
+    ui.routeCount.textContent=`${rows.length} processo(s)`;
+    ui.routeReadOnly.classList.toggle('show',!canEditRoute);ui.addProcessButton.disabled=!canEditRoute||!activeRouteModel||busy;ui.saveRouteButton.disabled=!canEditRoute||!activeRouteModel||busy;
+    ui.copyRouteButton.disabled=!canEditRoute||!activeRouteModel||busy;
+    ui.openFichaButton.href=activeRouteModel?`fichatecnica.html?modelo=${encodeURIComponent(activeRouteModel)}&aba=processos`:'fichatecnica.html';
+    if(!activeRouteModel){ui.processList.innerHTML='<div class="empty">Selecione um modelo acima para carregar ou criar o roteiro.</div>';return}
+    if(!rows.length){ui.processList.innerHTML='<div class="empty">Nenhum processo cadastrado neste setor. Clique em “Adicionar processo”.</div>';return}
+    ui.processList.innerHTML=rows.map((r,i)=>`<div class="process-row" data-process-id="${esc(r.id)}">
+      <div class="process-order">${i+1}</div>
+      <div><label>Processo / etapa</label><input data-route-field="processo" data-route-id="${esc(r.id)}" maxlength="160" value="${esc(r.processo)}" placeholder="Ex.: Refilar peças" ${canEditRoute?'':'disabled'}></div>
+      <div class="process-actions">${canEditRoute?`<button class="btn btn-outline btn-sm" data-move="up" data-route-id="${esc(r.id)}" type="button" title="Subir">↑</button><button class="btn btn-outline btn-sm" data-move="down" data-route-id="${esc(r.id)}" type="button" title="Descer">↓</button><button class="btn btn-danger btn-sm" data-remove-route="${esc(r.id)}" type="button">Excluir</button>`:'-'}</div>
+    </div>`).join('');
+  }
+
+  function addProcess(){if(!canEditRoute||!activeRouteModel)return;const rows=draftRoute[activeRouteSector];if(rows.length>=MAX_ROUTE_ROWS){showMessage(ui.routeMessage,'warning','Limite de 80 processos por setor.');return}rows.push({id:newId('proc'),processo:''});renderRouteEditor();setTimeout(()=>ui.processList.querySelector('[data-route-field="processo"]:last-of-type')?.focus(),20)}
+  function validateRoute(route){for(const [sector,rows] of Object.entries(route)){if(rows.length>MAX_ROUTE_ROWS)throw new Error(`Limite excedido em ${sectorLabel(sector)}.`);for(const [i,r] of rows.entries()){if(!text(r.processo))throw new Error(`${sectorLabel(sector)} · linha ${i+1}: informe a descrição do processo.`)}}}
+  async function saveRoute(){
+    if(!canEditRoute||!activeRouteModel||busy)return;
+    const clean=normalizeRoute(draftRoute);try{validateRoute(clean)}catch(err){showMessage(ui.routeMessage,'warning',err.message);return}
+    if(!routeDirty()){showMessage(ui.routeMessage,'info','O roteiro já está salvo.');return}
+    setBusy(true);try{
+      const infoRef=doc(db,'fotosModelos',activeRouteModel);
+      const expected=JSON.stringify(savedRoute);
+      await runTransaction(db,async transaction=>{
+        const live=await transaction.get(infoRef);
+        if(!live.exists())throw new Error('A ficha técnica deste modelo não existe mais. Atualize a página.');
+        const remote=normalizeRoute(live.data().roteiroQualidade);
+        if(JSON.stringify(remote)!==expected)throw new Error('O roteiro foi alterado por outro usuário. Atualize a página antes de salvar para não sobrescrever o trabalho dele.');
+        transaction.set(infoRef,{roteiroQualidade:clean,roteiroQualidadeAtualizadoEm:serverTimestamp(),roteiroQualidadeAtualizadoPor:currentUser.email},{merge:true});
+      });
+      savedRoute=deepClone(clean);draftRoute=deepClone(clean);const extra=extrasById.get(activeRouteModel)||{};extrasById.set(activeRouteModel,{...extra,roteiroQualidade:clean,roteiroQualidadeAtualizadoPor:currentUser.email});
+      renderRouteEditor();ui.routeMeta.textContent=`Última atualização por ${currentUser.email}.`;showMessage(ui.routeMessage,'success','Roteiro de qualidade salvo na ficha técnica do modelo.');
+    }catch(err){showMessage(ui.routeMessage,'error','Não foi possível salvar o roteiro: '+readableError(err))}finally{setBusy(false)}
+  }
+
+  async function copyRouteFromOther(){
+    const src=safeModelId(ui.copySourceModel.value);if(!validModelId(src)){showMessage(ui.copyRouteMessage,'warning','Informe um modelo de origem válido.');return}
+    if(src===activeRouteModel){showMessage(ui.copyRouteMessage,'warning','Escolha outro modelo.');return}
+    const loaded=await loadRoute(src,{silent:true});if(!loaded){showMessage(ui.copyRouteMessage,'error','Não foi possível carregar o modelo de origem.');return}
+    const total=Object.values(loaded.route).reduce((s,a)=>s+a.length,0);if(!total){showMessage(ui.copyRouteMessage,'warning','O modelo de origem não possui roteiro cadastrado.');return}
+    draftRoute=deepClone(loaded.route);renderRouteEditor();ui.copyRouteModal.classList.remove('show');showMessage(ui.routeMessage,'info',`Roteiro de ${src} copiado para o rascunho de ${activeRouteModel}. Revise e clique em Salvar.`)
+  }
+
+  function buildAuditRows(routeRows){return routeRows.map((r,i)=>({processoId:r.id,ordem:i+1,processo:r.processo,status:'',observacao:'',files:[],previewUrls:[]}))}
+  async function startAudit(){
+    clearMessage(ui.auditMessage);const model=safeModelId(ui.auditModel.value),sector=ui.auditSector.value,place=text(ui.auditAtelier.value);
+    if(!validModelId(model)){showMessage(ui.auditMessage,'warning','Informe o modelo no formato linha.modelo.');return}if(!SECTORS[sector])return;if(!place){showMessage(ui.auditMessage,'warning','Informe o ateliê ou local onde o checklist está sendo realizado.');return}
+    const loaded=await loadRoute(model,{silent:true});if(!loaded){showMessage(ui.auditMessage,'error','Não foi possível abrir a ficha técnica deste modelo.');return}
+    const rows=loaded.route[sector]||[];if(!rows.length){showMessage(ui.auditMessage,'warning',`O modelo ${model} não possui processos cadastrados para ${sectorLabel(sector)}.`);return}
+    auditState={model,sector,atelier:place,whatsapp:text(ui.auditWhatsapp.value),routeUpdatedAt:loaded.data.roteiroQualidadeAtualizadoEm||null,rows:buildAuditRows(rows)};
+    ui.auditModelRouteInfo.textContent=`${model} · ${sectorLabel(sector)} · ${rows.length} processos`;renderAudit();autofillWhatsapp(place)
+  }
+  function clearAudit(){if(auditState&&auditState.rows.some(r=>r.status)&&!confirm('Descartar o checklist atual?'))return;cleanupAuditPreviews();auditState=null;ui.auditList.innerHTML='<div class="empty">Carregue um modelo e setor para iniciar.</div>';ui.auditModelRouteInfo.textContent='Nenhum roteiro carregado';updateAuditSummary();ui.saveAuditButton.disabled=true;ui.saveWhatsAuditButton.disabled=true;clearMessage(ui.auditMessage)}
+  function cleanupAuditPreviews(){if(!auditState)return;auditState.rows.forEach(r=>(r.previewUrls||[]).forEach(u=>URL.revokeObjectURL(u)))}
+  function renderAudit(){
+    if(!auditState){updateAuditSummary();return}
+    ui.auditList.innerHTML=auditState.rows.map((r,i)=>`<article class="audit-item ${r.status==='ok'?'status-ok':r.status==='nc'?'status-nc':r.status==='na'?'status-na':''}" data-audit-id="${esc(r.processoId)}">
+      <div class="audit-top"><div><h4>${i+1}. ${esc(r.processo)}</h4></div>
+      <div class="status-buttons"><button type="button" class="status-choice ok ${r.status==='ok'?'active':''}" data-audit-status="ok" data-audit-id="${esc(r.processoId)}">✓ OK</button><button type="button" class="status-choice nc ${r.status==='nc'?'active':''}" data-audit-status="nc" data-audit-id="${esc(r.processoId)}">! Inconformidade</button><button type="button" class="status-choice na ${r.status==='na'?'active':''}" data-audit-status="na" data-audit-id="${esc(r.processoId)}">N/A</button></div></div>
+      ${r.status==='nc'||r.observacao||r.files.length?`<div class="audit-fields"><div><label>Observação</label><textarea data-audit-note="${esc(r.processoId)}" placeholder="Descreva a inconformidade...">${esc(r.observacao)}</textarea></div><div class="photo-box"><label>Foto da inconformidade ${r.status==='nc'?'<span class="danger-text">(obrigatória)</span>':''}</label><input type="file" accept="image/*" capture="environment" multiple data-audit-photo="${esc(r.processoId)}"><div class="photo-help">Toque para abrir a câmera · até ${MAX_PHOTOS_PER_NC} fotos.</div><div class="preview-list">${(r.previewUrls||[]).map(u=>`<img class="preview-thumb" src="${esc(u)}" alt="Prévia da evidência">`).join('')}</div></div></div>`:''}
+    </article>`).join('');updateAuditSummary();ui.saveAuditButton.disabled=!canAudit||busy;ui.saveWhatsAuditButton.disabled=!canAudit||busy
+  }
+  function updateAuditSummary(){const rows=auditState?.rows||[];const ok=rows.filter(r=>r.status==='ok').length,nc=rows.filter(r=>r.status==='nc').length,pending=rows.filter(r=>!r.status).length;ui.auditTotal.textContent=rows.length;ui.auditOk.textContent=ok;ui.auditNc.textContent=nc;ui.auditPending.textContent=pending}
+  function setAuditStatus(id,status){if(!auditState)return;const row=auditState.rows.find(r=>r.processoId===id);if(!row)return;row.status=status;renderAudit()}
+  function setAuditFiles(id,fileList){if(!auditState)return;const row=auditState.rows.find(r=>r.processoId===id);if(!row)return;(row.previewUrls||[]).forEach(u=>URL.revokeObjectURL(u));row.files=Array.from(fileList||[]).slice(0,MAX_PHOTOS_PER_NC);row.previewUrls=row.files.map(f=>URL.createObjectURL(f));renderAudit()}
+  function validateAudit(){
+    if(!auditState)throw new Error('Carregue um checklist.');if(!auditState.rows.length)throw new Error('Este checklist está vazio.');
+    for(const [i,r] of auditState.rows.entries()){if(!r.status)throw new Error(`Processo ${i+1}: marque OK, Inconformidade ou N/A.`);if(r.status==='nc'&&!r.files.length)throw new Error(`Processo ${i+1} (${r.processo}): a inconformidade precisa de pelo menos uma foto.`)}
+  }
+
+  function loadBrowserImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não foi possível abrir a imagem. Use JPG, PNG ou WebP.'))};img.src=url})}
+  async function optimizePhoto(file){if(!file||!file.type.startsWith('image/'))throw new Error('Selecione apenas arquivos de imagem.');if(file.size>MAX_SOURCE_BYTES)throw new Error('A foto original deve ter no máximo 25 MB.');const image=await loadBrowserImage(file);const factor=Math.min(1,1700/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*factor));canvas.height=Math.max(1,Math.round(image.naturalHeight*factor));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.82));canvas.width=0;canvas.height=0;if(!blob)throw new Error('Não foi possível compactar a foto.');if(blob.size>MAX_UPLOAD_BYTES)throw new Error('A foto compactada ultrapassou 5 MB.');return blob}
+  function uploadBlob(ref,blob,onProgress){return new Promise((resolve,reject)=>{const task=uploadBytesResumable(ref,blob,{contentType:'image/jpeg'});task.on('state_changed',s=>onProgress?.(Math.round((s.bytesTransferred/(s.totalBytes||1))*100)),reject,resolve)})}
+  async function uploadEvidence(checklistId,row,file,index,total){const blob=await optimizePhoto(file);const rnd=newId('foto').replace(/[^a-zA-Z0-9-]/g,'');const path=`checklistsQualidade/${checklistId}/${encodeURIComponent(row.processoId)}/${rnd}.jpg`;const ref=storageRef(storage,path);let uploaded=false;try{showMessage(ui.auditMessage,'info',`Enviando evidência de “${row.processo}” (${index}/${total})...`);await uploadBlob(ref,blob);uploaded=true;const url=await getDownloadURL(ref);return {url,caminho:path,nomeOriginal:file.name.slice(0,100),criadaEm:new Date().toISOString(),criadoPor:currentUser.email}}catch(err){if(uploaded){try{await deleteObject(ref)}catch{}}throw err}}
+
+  function auditSummary(rows){const valid=rows.filter(r=>r.status!=='na'),ok=rows.filter(r=>r.status==='ok').length,nc=rows.filter(r=>r.status==='nc').length,na=rows.filter(r=>r.status==='na').length,total=rows.length,compliance=valid.length?Math.round((ok/valid.length)*100):100;return {total,ok,inconformidades:nc,na,avaliados:valid.length,conformidade:compliance,statusGeral:nc?'inconforme':'conforme'}}
+  async function saveAtelierContact(name,phone){const clean=cleanPhone(phone);if(!text(name)||!clean)return;const existing=atelierDirectory.find(a=>normal(a.nome)===normal(name));try{if(existing){await updateDoc(doc(db,'checklistAtelieres',existing.id),{nome:text(name),whatsapp:clean,atualizadoEm:serverTimestamp(),atualizadoPor:currentUser.email});existing.whatsapp=clean;existing.nome=text(name)}else{const ref=await addDoc(collection(db,'checklistAtelieres'),{nome:text(name),whatsapp:clean,criadoEm:serverTimestamp(),criadoPor:currentUser.email,atualizadoEm:serverTimestamp(),atualizadoPor:currentUser.email});atelierDirectory.push({id:ref.id,nome:text(name),whatsapp:clean})}}catch(err){console.warn('Checklist salvo, mas contato do ateliê não foi atualizado',err)}}
+
+  async function saveAudit(sharePdf=false){
+    if(!canAudit||busy)return;try{validateAudit()}catch(err){showMessage(ui.auditMessage,'warning',err.message);$('auditWorkBody').scrollTop=0;return}
+    const phone='';auditState.atelier=text(ui.auditAtelier.value);auditState.whatsapp='';setBusy(true);
+    const docRef=doc(collection(db,'checklistsQualidade'));const uploadedPaths=[];
+    try{
+      const savedRows=[];
+      for(const row of auditState.rows){const evidencias=[];if(row.status==='nc'){for(let i=0;i<row.files.length;i++){const ev=await uploadEvidence(docRef.id,row,row.files[i],i+1,row.files.length);evidencias.push(ev);uploadedPaths.push(ev.caminho)}}savedRows.push({processoId:row.processoId,ordem:row.ordem,processo:row.processo,status:row.status,observacao:text(row.observacao).slice(0,2000),evidencias})}
+      const summary=auditSummary(savedRows);const nowIso=new Date().toISOString();
+      const payload={modeloId:auditState.model,setor:auditState.sector,setorNome:sectorLabel(auditState.sector),atelier:auditState.atelier,atelierNormalizado:normal(auditState.atelier),atelierWhatsapp:phone,revisorEmail:currentUser.email,revisorNome:userName||currentUser.email,processos:savedRows,resumo:summary,statusGeral:summary.statusGeral,dataISO:nowIso.slice(0,10),criadoEmISO:nowIso,criadoEm:serverTimestamp(),roteiroModeloAtualizadoEm:auditState.routeUpdatedAt||null};
+      await setDoc(docRef,payload);
+      const saved={id:docRef.id,...payload,criadoEm:new Date(nowIso)};if(reportsLoaded){reports.unshift(saved);applyReportFilters()}showMessage(ui.auditMessage,'success',`Checklist salvo. ${summary.inconformidades} inconformidade(s); conformidade ${summary.conformidade}%.`);
+      closeWorkModal('audit',{force:true});if(sharePdf)await shareReportPdf(saved);cleanupAuditPreviews();auditState=null;ui.auditList.innerHTML='<div class="empty">Checklist salvo. Carregue outro modelo/setor para continuar.</div>';ui.auditModelRouteInfo.textContent='Checklist salvo';updateAuditSummary();ui.saveAuditButton.disabled=true;ui.saveWhatsAuditButton.disabled=true;
+    }catch(err){console.error(err);for(const path of uploadedPaths){try{await deleteObject(storageRef(storage,path))}catch{}}showMessage(ui.auditMessage,'error','Não foi possível salvar o checklist: '+readableError(err))}finally{setBusy(false)}
+  }
+
+  function buildWhatsappMessage(report){
+    const r=report.resumo||auditSummary(report.processos||[]),lines=[`*CHECKLIST DE QUALIDADE*`,`Data: ${formatDateTime(report.criadoEm||report.criadoEmISO)}`,`Modelo: ${report.modeloId}`,`Setor: ${sectorLabel(report.setor)}`,`Ateliê/Local: ${report.atelier}`,`Revisor: ${report.revisorNome||report.revisorEmail||'-'}`,'',`Resultado: ${r.inconformidades?'⚠️ FORA DO PADRÃO':'✅ CONFORME'}`,`Conformidade: ${r.conformidade}%`,`OK: ${r.ok} | Inconformidades: ${r.inconformidades} | N/A: ${r.na||0}`,''];
+    const ncs=(report.processos||[]).filter(p=>p.status==='nc');
+    if(ncs.length){lines.push('*INCONFORMIDADES:*');ncs.forEach((p,i)=>{lines.push(`${i+1}. ${p.processo}`);if(p.observacao)lines.push(`Observação: ${p.observacao}`);(p.evidencias||[]).forEach((e,j)=>lines.push(`Foto ${j+1}: ${e.url}`));lines.push('')})}else lines.push('Todos os processos avaliados estão dentro do padrão.');
+    lines.push('Favor revisar os pontos apontados e corrigir o processo.');return lines.join('\n')
+  }
+  async function pdfPhotoData(url){
+    try{const response=await fetch(url);if(!response.ok)throw new Error('Foto não disponível');const blob=await response.blob();return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})}catch(err){console.warn('Foto não incorporada no PDF',err);return null}
+  }
+  // Gerador PDF local (sem bibliotecas externas). Usado quando jsPDF nao carregou.
+  // Suporta texto, paginacao, fotos e pagina A4. Mantem o funcionamento offline.
+  async function makeReportPdfOffline(report){
+    const enc=new TextEncoder(), objects=[null], pages=[], pageItems=[], pw=595.28, ph=841.89;
+    const ascii=v=>String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'?');
+    const pdfstr=v=>ascii(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    const mkObj=data=>{objects.push(data);return objects.length-1};
+    const fontRegular=mkObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    const fontBold=mkObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+    let cmds=[], images=[], y=60;
+    const cmd=v=>cmds.push(v);
+    const drawText=(v,x,yy,size=10,bold=false)=>cmd(`BT /${bold?'FB':'FR'} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${(ph-yy).toFixed(2)} Tm (${pdfstr(v)}) Tj ET`);
+    function startPage(){cmds=[];images=[];y=61;cmd('0.12 0.17 0.23 rg');cmd(`0 ${ph-77} ${pw} 77 re f`);cmd('1 1 1 rg');drawText('FACTOR  |  CHECKLIST DE QUALIDADE',40,48,16,true);cmd('0.14 0.18 0.24 rg')}
+    function finishPage(){
+      const imgRefs=images.map((im,i)=>({name:`I${i}`,ref:mkObj(im)}));
+      const content=cmds.join('\n')+'\n';
+      const contentBytes=enc.encode(content), stream=new Uint8Array(contentBytes.length);stream.set(contentBytes);
+      const contentId=mkObj({dict:`<< /Length ${stream.length} >>`,bytes:stream});
+      const xobjs=imgRefs.map(im=>`/${im.name} ${im.ref} 0 R`).join(' ');
+      const pageId=mkObj({page:true,contentId,xobjs});pages.push(pageId);
+    }
+    const ensure=n=>{if(y+n>ph-52){finishPage();startPage()}};
+    function wrap(s,maxChars){
+      const result=[];for(const paragraph of ascii(s).split('\n')){
+        let line='';for(const word of paragraph.split(/\s+/)){
+          if(!word)continue;
+          if((line+' '+word).trim().length>maxChars && line){result.push(line);line=word}else line=(line+' '+word).trim();
+          while(line.length>maxChars){result.push(line.slice(0,maxChars));line=line.slice(maxChars)}
+        }result.push(line);
+      }return result;
+    }
+    function paragraph(s,{size=10,bold=false,indent=40,space=5}={}){
+      const lines=wrap(s,Math.max(20,Math.floor((pw-indent-40)/(size*.52))));
+      ensure(lines.length*(size+4)+space);
+      lines.forEach(line=>{drawText(line,indent,y,size,bold);y+=size+4});y+=space;
+    }
+    async function drawImage(url){
+      const src=await pdfPhotoData(url);if(!src){paragraph('Fotografia: ver evidencia anexada no sistema.',{size:9});return}
+      try{
+        const img=new Image();img.src=src;await img.decode();
+        const canvas=document.createElement('canvas'), max=1100,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        const jpg=canvas.toDataURL('image/jpeg',0.76).split(',')[1];
+        const raw=atob(jpg),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+        const width=Math.min(360,canvas.width*72/110),height=Math.min(265,width*canvas.height/canvas.width);
+        ensure(height+16);
+        const imageIndex=images.length;
+        images.push({dict:`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>`,bytes});
+        cmd(`q ${width.toFixed(2)} 0 0 ${height.toFixed(2)} 40 ${(ph-y-height).toFixed(2)} cm /I${imageIndex} Do Q`);y+=height+15;
+      }catch(err){console.warn('Foto nao incorporada no PDF offline',err);paragraph('Fotografia: ver evidencia anexada no sistema.',{size:9})}
+    }
+    startPage();y=100;
+    paragraph('Modelo: '+(report.modeloId||'-'),{size:14,bold:true});
+    paragraph('Setor: '+sectorLabel(report.setor)+'   |   Atelie: '+(report.atelier||'-'));
+    paragraph('Data: '+formatDateTime(report.criadoEm||report.criadoEmISO));
+    paragraph('Revisor: '+(report.revisorNome||report.revisorEmail||'-'));
+    const r=report.resumo||auditSummary(report.processos||[]);
+    y+=6;paragraph('RESULTADO: '+(r.inconformidades?'FORA DO PADRAO':'CONFORME')+'   |   CONFORMIDADE: '+r.conformidade+'%',{size:12,bold:true});
+    paragraph(`Processos: ${r.total}  |  OK: ${r.ok}  |  Inconformidades: ${r.inconformidades}  |  N/A: ${r.na||0}`);
+    for(const [i,p] of (report.processos||[]).entries()){
+      ensure(45);y+=10;cmd('0.83 0.86 0.9 RG');cmd(`40 ${(ph-y).toFixed(2)} ${pw-80} 0.7 re S`);y+=18;
+      paragraph(`${i+1}. ${p.processo} - ${p.status==='nc'?'INCONFORMIDADE':p.status==='ok'?'OK':'N/A'}`,{size:11,bold:true});
+      if(p.observacao)paragraph('Observacao: '+p.observacao,{size:10});
+      if(p.status==='nc')for(const evidence of (p.evidencias||[]))await drawImage(evidence.url);
+    }
+    finishPage();
+    const pagesId=mkObj(null);
+    for(const pageId of pages){const p=objects[pageId],imgs=p.xobjs?`/XObject << ${p.xobjs} >>`:'';objects[pageId]=`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /Font << /FR ${fontRegular} 0 R /FB ${fontBold} 0 R >> ${imgs} >> /Contents ${p.contentId} 0 R >>`}
+    objects[pagesId]=`<< /Type /Pages /Kids [${pages.map(id=>id+' 0 R').join(' ')}] /Count ${pages.length} >>`;
+    const catalog=mkObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+    const chunks=[],offsets=[0];let pos=0;
+    const add=b=>{chunks.push(b);pos+=b.length},addText=s=>add(enc.encode(s));
+    addText('%PDF-1.4\n');
+    for(let id=1;id<objects.length;id++){
+      offsets[id]=pos;addText(`${id} 0 obj\n`);
+      const item=objects[id];
+      if(typeof item==='string')addText(item+'\n');
+      else if(item?.bytes){addText(item.dict+'\nstream\n');add(item.bytes);addText('\nendstream\n')}
+      else throw new Error('Objeto PDF invalido '+id);
+      addText('endobj\n');
+    }
+    const xref=pos;addText(`xref\n0 ${objects.length}\n0000000000 65535 f \n`);
+    for(let id=1;id<objects.length;id++)addText(`${String(offsets[id]).padStart(10,'0')} 00000 n \n`);
+    addText(`trailer\n<< /Size ${objects.length} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(chunks,{type:'application/pdf'});
+  }
+  async function makeReportPdf(report){
+    if(!window.jspdf?.jsPDF)return await makeReportPdfOffline(report);
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),w=210,margin=14,content=182;
+    let y=17;const write=(str,x,yy,size=10,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.text(String(str??''),x,yy)};
+    const ensure=(need)=>{if(y+need>280){pdf.addPage();y=17;}};
+    const wrapped=(value,size=10,left=margin)=>{pdf.setFont('helvetica','normal');pdf.setFontSize(size);const lines=pdf.splitTextToSize(String(value??''),w-left-margin);ensure(lines.length*5+3);pdf.text(lines,left,y);y+=lines.length*5+3};
+    pdf.setFillColor(32,42,55);pdf.rect(0,0,w,30,'F');pdf.setTextColor(255,255,255);write('FACTOR  |  CHECKLIST DE QUALIDADE',margin,15,15,true);pdf.setTextColor(36,45,57);y=39;
+    write('Modelo: '+report.modeloId,margin,y,12,true);y+=8;
+    wrapped('Setor: '+sectorLabel(report.setor)+'  |  Ateliê: '+(report.atelier||'-'));
+    wrapped('Data: '+formatDateTime(report.criadoEm||report.criadoEmISO));
+    wrapped('Revisor: '+(report.revisorNome||report.revisorEmail||'-'));
+    const r=report.resumo||auditSummary(report.processos||[]);
+    pdf.setFillColor(r.inconformidades?255:232,r.inconformidades?241:248,r.inconformidades?237:237);pdf.roundedRect(margin,y-3,content,15,2,2,'F');
+    write(`Resultado: ${r.inconformidades?'FORA DO PADRAO':'CONFORME'}   |   Conformidade: ${r.conformidade}%`,margin+4,y+5,11,true);y+=22;
+    wrapped(`Processos: ${r.total}   |   OK: ${r.ok}   |   Inconformidades: ${r.inconformidades}   |   N/A: ${r.na||0}`);
+    for(const [i,p] of (report.processos||[]).entries()){
+      ensure(22);pdf.setDrawColor(210,217,225);pdf.line(margin,y,w-margin,y);y+=7;
+      const status=p.status==='nc'?'INCONFORMIDADE':p.status==='ok'?'OK':'N/A';
+      wrapped(`${i+1}. ${p.processo}  -  ${status}`,10);
+      if(p.observacao)wrapped('Observacao: '+p.observacao,9);
+      if(p.status==='nc')for(const ev of p.evidencias||[]){
+        const img=await pdfPhotoData(ev.url);
+        if(img){try{const props=pdf.getImageProperties(img);const pw=Math.min(content,108);const ph=Math.min(112,pw*props.height/props.width);ensure(ph+10);pdf.addImage(img,img.startsWith('data:image/png')?'PNG':'JPEG',margin,y,pw,ph);y+=ph+6;}catch{wrapped('Evidencia disponivel no sistema: '+ev.url,8)}}
+        else wrapped('Evidencia disponivel no sistema: '+ev.url,8);
+      }
+    }
+    const pages=pdf.internal.getNumberOfPages();for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(110);pdf.text(`Checklist ${report.id||''}  |  Pagina ${i}/${pages}`,margin,290)}
+    return pdf.output('blob');
+  }
+  async function shareReportPdf(report){
+    try{
+      const blob=await makeReportPdf(report);
+      const filename=`Checklist_${report.modeloId}_${report.setor}_${(report.dataISO||'').replace(/-/g,'')}.pdf`;
+      const file=new File([blob],filename,{type:'application/pdf'});
+      // O compartilhamento nativo permite escolher WhatsApp e anexar o arquivo,
+      // sem conhecer o numero do destinatario.
+      if(navigator.share&&navigator.canShare?.({files:[file]})){
+        try{await navigator.share({files:[file],title:`Checklist ${report.modeloId}`,text:`Checklist de qualidade - ${report.atelier}`});return}catch(err){if(err?.name==='AbortError')return;console.warn('Compartilhamento nativo indisponivel',err)}
+      }
+      const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      // No desktop, o WhatsApp Web nao aceita anexar PDF por links wa.me.
+      // O arquivo e baixado para que o usuario o anexe na conversa escolhida.
+      const msg='PDF do checklist baixado. Abra o WhatsApp e anexe o PDF na conversa do responsavel.\nArquivo: '+filename;
+      alert(msg);
+    }catch(err){console.error(err);alert('Não foi possível gerar/compartilhar o PDF: '+readableError(err))}
+  }
+  function openWhatsapp(report){shareReportPdf(report)}
+  function autofillWhatsapp(){} // Compatibilidade com a tela antiga. Telefone nao e necessario.
+
+  async function loadReports(){
+    ui.reportTableBody.innerHTML='<tr><td colspan="10">Carregando...</td></tr>';clearMessage(ui.reportMessage);
+    try{let snap;try{snap=await getDocs(query(collection(db,'checklistsQualidade'),orderBy('criadoEm','desc'),limit(1000)))}catch(err){console.warn('Fallback sem ordenação',err);snap=await getDocs(collection(db,'checklistsQualidade'))}
+      reports=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.criadoEmISO||'').localeCompare(String(a.criadoEmISO||'')));reportsLoaded=true;applyReportFilters();
+    }catch(err){ui.reportTableBody.innerHTML='<tr><td colspan="10">Erro ao carregar relatório.</td></tr>';showMessage(ui.reportMessage,'error','Erro ao carregar checklists: '+readableError(err))}
+  }
+  function applyReportFilters(){
+    const from=ui.reportFrom.value,to=ui.reportTo.value,m=normal(ui.reportModel.value),a=normal(ui.reportAtelier.value),s=ui.reportSector.value,st=ui.reportStatus.value,rv=normal(ui.reportReviewer.value);
+    filteredReports=reports.filter(r=>{const date=r.dataISO||String(r.criadoEmISO||'').slice(0,10);if(from&&date<from)return false;if(to&&date>to)return false;if(m&&!normal(r.modeloId).includes(m))return false;if(a&&!normal(r.atelier).includes(a))return false;if(s&&r.setor!==s)return false;if(st&&(r.statusGeral||r.resumo?.statusGeral)!==st)return false;if(rv&&!normal(`${r.revisorNome||''} ${r.revisorEmail||''}`).includes(rv))return false;return true});renderReports()
+  }
+  function renderReports(){
+    const rows=filteredReports,total=rows.length,totalOk=rows.reduce((s,r)=>s+Number(r.resumo?.ok||0),0),totalNc=rows.reduce((s,r)=>s+Number(r.resumo?.inconformidades||0),0),evaluated=rows.reduce((s,r)=>s+Number(r.resumo?.avaliados??((r.resumo?.ok||0)+(r.resumo?.inconformidades||0))),0),comp=evaluated?Math.round(totalOk/evaluated*100):0,placesNc=new Set(rows.filter(r=>Number(r.resumo?.inconformidades||0)>0).map(r=>normal(r.atelier)).filter(Boolean));
+    ui.metricAudits.textContent=total;ui.metricCompliance.textContent=`${comp}%`;ui.metricNc.textContent=totalNc;ui.metricAteliersNc.textContent=placesNc.size;
+    if(!rows.length){ui.reportTableBody.innerHTML='<tr><td colspan="10">Nenhum checklist encontrado para os filtros informados.</td></tr>';return}
+    ui.reportTableBody.innerHTML=rows.map(r=>{const sum=r.resumo||{},nc=Number(sum.inconformidades||0),status=nc?'inconforme':'conforme';return `<tr><td>${esc(formatDateTime(r.criadoEm||r.criadoEmISO))}</td><td><strong>${esc(r.modeloId)}</strong></td><td>${esc(sectorLabel(r.setor))}</td><td class="left">${esc(r.atelier||'-')}</td><td class="left">${esc(r.revisorNome||r.revisorEmail||'-')}</td><td>${esc(sum.ok||0)}</td><td>${esc(nc)}</td><td><strong>${esc(formatPct(sum.conformidade))}</strong></td><td><span class="badge ${status==='conforme'?'badge-ok':'badge-nc'}">${status==='conforme'?'Conforme':'Com NC'}</span></td><td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-report-detail="${esc(r.id)}">Detalhes</button><button class="btn btn-primary btn-sm" type="button" data-report-whats="${esc(r.id)}">PDF / WhatsApp</button></div></td></tr>`}).join('')
+  }
+  function openReportDetail(id){const r=reports.find(x=>x.id===id);if(!r)return;selectedReport=r;const sum=r.resumo||{};ui.detailTitle.textContent=`Checklist ${r.modeloId} · ${sectorLabel(r.setor)}`;ui.detailSubtitle.textContent=`${formatDateTime(r.criadoEm||r.criadoEmISO)} · ${r.atelier||'-'} · ${r.revisorNome||r.revisorEmail||'-'}`;ui.detailSummary.innerHTML=`<div class="metric"><small>Processos</small><strong>${sum.total||0}</strong></div><div class="metric"><small>OK</small><strong>${sum.ok||0}</strong></div><div class="metric"><small>Inconformidades</small><strong>${sum.inconformidades||0}</strong></div><div class="metric"><small>Conformidade</small><strong>${formatPct(sum.conformidade)}</strong></div>`;
+    ui.detailProcesses.innerHTML=(r.processos||[]).map((p,i)=>`<div class="modal-process ${p.status==='nc'?'nc':p.status==='ok'?'ok':''}"><div class="section-title"><strong>${i+1}. ${esc(p.processo)}</strong><span class="badge ${p.status==='nc'?'badge-nc':p.status==='ok'?'badge-ok':'badge-na'}">${p.status==='nc'?'Inconformidade':p.status==='ok'?'OK':'N/A'}</span></div>${p.observacao?`<p style="margin:8px 0 0"><strong>Observação:</strong> ${esc(p.observacao)}</p>`:''}${(p.evidencias||[]).length?`<div class="evidence-grid">${p.evidencias.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener"><img src="${esc(e.url)}" alt="Evidência da inconformidade"></a>`).join('')}</div>`:''}</div>`).join('');ui.reportDetailModal.classList.add('show')}
+
+  function setBusy(flag){busy=flag;ui.loadRouteButton.disabled=flag;ui.startAuditButton.disabled=flag;ui.reloadReportsButton.disabled=flag;ui.addProcessButton.disabled=flag||!canEditRoute||!activeRouteModel;ui.saveRouteButton.disabled=flag||!canEditRoute||!activeRouteModel;ui.saveAuditButton.disabled=flag||!canAudit||!auditState;ui.saveWhatsAuditButton.disabled=flag||!canAudit||!auditState}
+
+  ui.loadRouteButton.addEventListener('click',async()=>{await openRoute();if(activeRouteModel===safeModelId(ui.routeModel.value))showWorkModal('route');else if(ui.routeMessage.textContent)alert(ui.routeMessage.textContent)});ui.routeModel.addEventListener('keydown',async e=>{if(e.key==='Enter'){await openRoute();if(activeRouteModel===safeModelId(ui.routeModel.value))showWorkModal('route')}});ui.addProcessButton.addEventListener('click',addProcess);ui.saveRouteButton.addEventListener('click',saveRoute);
+  ui.processList.addEventListener('input',e=>{const id=e.target.dataset.routeId,field=e.target.dataset.routeField;if(!id||!field)return;const row=draftRoute[activeRouteSector].find(r=>r.id===id);if(row)row[field]=e.target.value});
+  ui.processList.addEventListener('click',e=>{const remove=e.target.closest('[data-remove-route]');if(remove){const id=remove.dataset.removeRoute;draftRoute[activeRouteSector]=draftRoute[activeRouteSector].filter(r=>r.id!==id);renderRouteEditor();return}const move=e.target.closest('[data-move]');if(move){const rows=draftRoute[activeRouteSector],idx=rows.findIndex(r=>r.id===move.dataset.routeId),to=move.dataset.move==='up'?idx-1:idx+1;if(idx>=0&&to>=0&&to<rows.length){[rows[idx],rows[to]]=[rows[to],rows[idx]];renderRouteEditor()}}});
+  ui.copyRouteButton.addEventListener('click',()=>{ui.copySourceModel.value='';clearMessage(ui.copyRouteMessage);ui.copyRouteModal.classList.add('show')});ui.confirmCopyRouteButton.addEventListener('click',copyRouteFromOther);
+  ui.startAuditButton.addEventListener('click',async()=>{await startAudit();if(auditState)showWorkModal('audit');else alert(ui.auditMessage.textContent||'Não foi possível carregar o checklist.')});ui.clearAuditButton.addEventListener('click',clearAudit);ui.auditAtelier.addEventListener('change',()=>autofillWhatsapp(ui.auditAtelier.value));
+  ui.auditList.addEventListener('click',e=>{const b=e.target.closest('[data-audit-status]');if(b)setAuditStatus(b.dataset.auditId,b.dataset.auditStatus)});ui.auditList.addEventListener('input',e=>{if(e.target.dataset.auditNote&&auditState){const row=auditState.rows.find(r=>r.processoId===e.target.dataset.auditNote);if(row)row.observacao=e.target.value}});ui.auditList.addEventListener('change',e=>{if(e.target.dataset.auditPhoto)setAuditFiles(e.target.dataset.auditPhoto,e.target.files)});
+  ui.saveAuditButton.addEventListener('click',()=>saveAudit(false));ui.saveWhatsAuditButton.addEventListener('click',()=>saveAudit(true));
+  ui.applyReportFilters.addEventListener('click',applyReportFilters);[ui.reportFrom,ui.reportTo,ui.reportModel,ui.reportAtelier,ui.reportSector,ui.reportStatus,ui.reportReviewer].forEach(el=>el.addEventListener('change',applyReportFilters));ui.reloadReportsButton.addEventListener('click',loadReports);ui.printReportsButton.addEventListener('click',()=>window.print());
+  ui.reportTableBody.addEventListener('click',e=>{const d=e.target.closest('[data-report-detail]');if(d){openReportDetail(d.dataset.reportDetail);return}const w=e.target.closest('[data-report-whats]');if(w){const r=reports.find(x=>x.id===w.dataset.reportWhats);if(r)openWhatsapp(r)}});ui.detailWhatsappButton.addEventListener('click',()=>selectedReport&&openWhatsapp(selectedReport));
+  window.addEventListener('beforeunload',e=>{if(routeDirty()||(auditState&&auditState.rows.some(r=>r.status))){e.preventDefault();e.returnValue=''}});
+  setupWorkModals();setupTabs();setupCatalog();
+
+  onAuthStateChanged(auth,async user=>{
+    if(!user){window.location.replace('login.html');return}currentUser=user;
+    try{const profile=await getDoc(doc(db,'Usuario',user.email));if(!profile.exists())throw new Error('Usuário não encontrado na coleção Usuario.');const info=profile.data();userLevel=String(info.nivelAcesso||'');userName=info.Nome||user.email;if(!VIEW_LEVELS.has(userLevel)){window.location.replace('index.html');return}canEditRoute=ROUTE_EDIT_LEVELS.has(userLevel);canAudit=AUDIT_LEVELS.has(userLevel);localStorage.setItem('userNivelAcesso',userLevel);localStorage.setItem('userName',userName);ui.userBadge.textContent=`${userName} · nível ${userLevel}`;
+      if(window.SistemaNavegacao)window.SistemaNavegacao.init({userLevel,userName,title:'Checklist de Qualidade',onLogout:async()=>{await signOut(auth);localStorage.removeItem('userNivelAcesso');localStorage.removeItem('userName');window.location.replace('login.html')}});
+      document.body.classList.remove('auth-loading');await Promise.all([loadModels(),loadAteliers()]);renderRouteEditor();
+      const params=new URLSearchParams(location.search),model=params.get('modelo');if(model){ui.routeModel.value=model;ui.auditModel.value=model;catalogState.route.line=model.split('.')[0];catalogState.audit.line=model.split('.')[0];renderCatalog('route');renderCatalog('audit');await openRoute()}const tab=params.get('aba');if(tab&&['registro','checklist','relatorio'].includes(tab))selectMainTab(tab);
+    }catch(err){console.error(err);document.body.classList.remove('auth-loading');ui.userBadge.textContent='Erro de acesso';showMessage(ui.routeMessage,'error','Não foi possível validar o usuário: '+readableError(err))}
+  });
+</script>
+</body>
+</html>
