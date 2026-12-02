@@ -202,7 +202,7 @@
       <div id="auditList" class="audit-list"><div class="empty">Carregue um modelo e setor para iniciar.</div></div>
       <div class="actions right" style="margin-top:12px">
         <button class="btn btn-success" id="saveAuditButton" type="button" disabled>Salvar checklist</button>
-        <button class="btn btn-primary" id="saveWhatsAuditButton" type="button" disabled>Salvar e compartilhar link</button>
+        <button class="btn btn-primary" id="saveWhatsAuditButton" type="button" disabled>Salvar e enviar album</button>
       </div>
     </div>
   </section>
@@ -281,15 +281,18 @@
   <div class="modal" style="max-width:560px;max-height:90dvh">
     <div class="modal-head"><strong id="shareLinkTitle">Mensagem do checklist</strong><button type="button" class="btn btn-outline" id="closeShareLink">Fechar</button></div>
     <div class="modal-body">
-      <p class="hint" style="font-size:.92rem">Mensagem curta, sem links enormes. Envie o texto e, se houver inconformidades, compartilhe as fotos em seguida.</p>
+      <p class="hint" style="font-size:.92rem">Um unico link abre o album de inconformidades com as fotos. Gere o album e envie a mensagem pelo WhatsApp.</p>
       <label for="shareMessagePreview">Mensagem para o ateliê</label>
       <textarea id="shareMessagePreview" rows="12" style="width:100%;min-height:200px;font-size:1rem;line-height:1.4" aria-label="Mensagem para WhatsApp"></textarea>
       <div class="actions" style="display:grid;gap:10px;margin-top:14px">
-        <a class="btn btn-success" id="shareLinkWhatsapp" target="_blank" rel="noopener noreferrer" style="min-height:52px;text-decoration:none">Enviar texto pelo WhatsApp</a>
-        <button class="btn btn-primary" type="button" id="shareLinkCopy" style="min-height:48px">Copiar mensagem</button>
+        <a class="btn btn-success" id="shareLinkWhatsapp" target="_blank" rel="noopener noreferrer" style="min-height:52px;text-decoration:none">Enviar link pelo WhatsApp</a>
+        <button class="btn btn-primary" type="button" id="shareLinkCopy" style="min-height:48px">Copiar mensagem e link</button>
         <button class="btn btn-outline" type="button" id="sharePhotosButton" style="min-height:48px;display:none">Compartilhar fotos</button>
       </div>
-      <div id="sharePhotosGallery" class="evidence-grid" style="margin-top:12px"></div>
+      <div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px">
+        <button class="btn btn-outline" type="button" id="albumRetryButton" style="min-height:48px">Gerar / tentar novamente</button>
+        <a class="btn btn-outline" id="albumOpenButton" target="_blank" rel="noopener noreferrer" style="min-height:48px;text-decoration:none;pointer-events:none;opacity:.5">Ver album</a>
+      </div><div id="sharePhotosGallery" class="evidence-grid" style="margin-top:12px"></div>
       <p id="shareLinkFeedback" class="hint" style="margin-top:12px" aria-live="polite">Escolha a conversa no WhatsApp. O checklist permanece salvo no Factor.</p>
     </div>
   </div>
@@ -853,49 +856,79 @@
     const pages=pdf.internal.getNumberOfPages();for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(110);pdf.text(`Checklist ${report.id||''}  |  Pagina ${i}/${pages}`,margin,290)}
     return pdf.output('blob');
   }
-  // Relatorio independente, sem acesso a outras colecoes do Factor.
-  // Cada link usa ID aleatorio e expira automaticamente em 30 dias nas regras do Firestore.
-  // Endereco oficial da instalacao Factor no GitHub Pages.
-  // Funciona inclusive quando o operador testa checklist.html via file:///C:/.
-  // Compartilhamento simples: sem colecao publica e sem links para paginas GitHub.
-  // O resultado e montado diretamente do checklist ja salvo no Firestore.
-  function shareReportText(report){
-    const preview=$('shareMessagePreview');
-    preview.value=buildWhatsappMessage(report);
-    const refresh=()=>{
-      $('shareLinkWhatsapp').href='https://wa.me/?text='+encodeURIComponent(preview.value);
-      $('shareLinkFeedback').textContent='Envie primeiro a mensagem. Depois, use Compartilhar fotos para anexar as evidências.';
-    };
-    preview.oninput=refresh;
-    refresh();
-    $('shareLinkCopy').onclick=async()=>{
-      try{await navigator.clipboard.writeText(preview.value)}
-      catch{preview.focus();preview.select();document.execCommand('copy')}
-      $('shareLinkFeedback').textContent='Mensagem copiada. Cole no WhatsApp do responsável.';
-    };
-    const photos=getReportPhotos(report),photosButton=$('sharePhotosButton'),gallery=$('sharePhotosGallery');
-    photosButton.style.display=photos.length?'':'none';
-    photosButton.textContent=`Compartilhar ${photos.length} foto(s)`;
-    photosButton.onclick=()=>shareReportPhotos(report);
-    gallery.innerHTML='';
-    photos.forEach((photo,i)=>{
-      const link=document.createElement('a');link.href=photo.url;link.target='_blank';link.rel='noopener noreferrer';
-      link.title=`Abrir foto ${i+1} - ${photo.name}`;
-      const img=document.createElement('img');img.src=photo.url;img.alt=`Foto ${i+1}: ${photo.name}`;img.loading='lazy';
-      const caption=document.createElement('span');caption.textContent=`Foto ${i+1}`;caption.style.cssText='display:block;font-size:.75rem;text-align:center;font-weight:700';
-      link.append(img,caption);gallery.append(link);
-    });
-    $('shareLinkTitle').textContent='Enviar checklist pelo WhatsApp';
-    $('shareLinkModal').classList.add('show');
+  // Album publico: documento isolado e imutavel, valido por 30 dias.
+  // O ID automatico do checklist possui 20 caracteres aleatorios.
+  const ALBUM_BASE='https://jonatanmolz.github.io/Sistemafactor/qualidade.html';
+  function linkAlbum(report){return `${ALBUM_BASE}?codigo=${encodeURIComponent(report.id)}`}
+  function mensagemAlbum(report,url){
+    const ncs=(report.processos||[]).filter(p=>p.status==='nc');
+    const lines=['*FACTOR | QUALIDADE*',
+      `*${report.atelier||'-'}* | ${sectorLabel(report.setor)} | ${report.modeloId}`,
+      ncs.length?`*${ncs.length} inconformidade(s)*`:'*Processos conformes*'];
+    for(const [i,p] of ncs.entries()){
+      const obs=text(p.observacao);
+      lines.push(`${i+1}. ${p.processo}${obs?' - '+obs:''}`);
+    }
+    lines.push('',`📷 *Ver fotos e detalhes:*`,url,'','Favor verificar e corrigir os pontos informados.');
+    return lines.join('\n');
   }
-  function shareReportLink(report){shareReportText(report)}
+  async function publicarAlbum(report){
+    if(!report?.id||!/^[A-Za-z0-9]{20}$/.test(report.id))throw Error('ID do checklist invalido para compartilhamento.');
+    if(!currentUser?.uid)throw Error('Voce precisa estar autenticado no Factor para publicar o album.');
+    const ref=doc(db,'checklistRelatoriosPublicos',report.id),snap=await getDoc(ref);
+    const expires=new Date(Date.now()+30*86400000);
+    if(snap.exists()){
+      const old=snap.data(),oldExpiry=old.expiraEm?.toDate?.();
+      if(oldExpiry && oldExpiry.getTime()>Date.now())return linkAlbum(report);
+      await updateDoc(ref,{expiraEm:expires});return linkAlbum(report);
+    }
+    // Copia so os dados da inspecao; nada da colecao Usuario ou outros modulos.
+    const processos=(report.processos||[]).map(p=>({
+      processo:String(p.processo||'').slice(0,200),status:p.status,
+      observacao:String(p.observacao||'').slice(0,2000),
+      evidencias:(p.evidencias||[]).map(e=>({url:e.url||''})).filter(e=>/^https:\/\//.test(e.url)).slice(0,3)
+    }));
+    const payload={checklistId:report.id,modeloId:String(report.modeloId||''),
+      setor:report.setor,atelier:String(report.atelier||''),
+      revisorNome:String(report.revisorNome||''),criadoEmISO:String(report.criadoEmISO||''),
+      resumo:report.resumo||{},processos,criadoPorUid:currentUser.uid,
+      criadoEm:serverTimestamp(),expiraEm:expires};
+    await setDoc(ref,payload);
+    return linkAlbum(report);
+  }
+  function shareReportText(report){
+    $('shareLinkModal').classList.add('show');
+    $('sharePhotosButton').style.display='none';
+    $('sharePhotosGallery').innerHTML='';
+  }
+  function shareReportLink(report){
+    shareReportText(report);
+    const feedback=$('shareLinkFeedback'),preview=$('shareMessagePreview'),send=$('shareLinkWhatsapp'),
+          copy=$('shareLinkCopy'),open=$('albumOpenButton'),retry=$('albumRetryButton');
+    let url='';
+    const block=()=>{send.removeAttribute('href');send.style.pointerEvents='none';send.style.opacity='.5';copy.disabled=true;open.removeAttribute('href');open.style.pointerEvents='none';open.style.opacity='.5'};
+    const unblock=(link)=>{url=link;preview.value=mensagemAlbum(report,url);send.href='https://wa.me/?text='+encodeURIComponent(preview.value);send.style.pointerEvents='';send.style.opacity='';copy.disabled=false;open.href=url;open.style.pointerEvents='';open.style.opacity=''};
+    preview.oninput=()=>{if(url)send.href='https://wa.me/?text='+encodeURIComponent(preview.value)};
+    copy.onclick=async()=>{if(!url)return;try{await navigator.clipboard.writeText(preview.value)}catch{preview.focus();preview.select();document.execCommand('copy')}feedback.textContent='Mensagem copiada. Cole no WhatsApp.'};
+    const publish=async()=>{
+      block();retry.disabled=true;feedback.textContent='Publicando album de fotos...';
+      try{const link=await publicarAlbum(report);unblock(link);feedback.textContent='Album pronto. Toque em "Ver album" para conferir as fotos e depois em "Enviar link pelo WhatsApp".'}
+      catch(err){console.error('Falha ao publicar album',err);feedback.textContent='Nao foi possivel publicar o album: '+readableError(err)+'. O checklist segue salvo. Confira as regras do Firestore e use Tentar novamente.'}
+      finally{retry.disabled=false}
+    };
+    retry.onclick=publish;
+    $('shareLinkTitle').textContent='Album de inconformidades';
+    preview.value='Preparando album de fotos...';
+    publish();
+  }
+  function openWhatsapp(report){shareReportLink(report)}
+  function autofillWhatsapp(){} // Compatibilidade com a tela antiga.
   async function shareReportPdf(report){
     try{const blob=await makeReportPdf(report);const filename=`Checklist_${report.modeloId}_${report.setor}_${(report.dataISO||'').replace(/-/g,'')}.pdf`;
       const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     }catch(err){console.error(err);alert('Falha ao gerar PDF: '+readableError(err))}
   }
-  function openWhatsapp(report){shareReportText(report)}
-  function autofillWhatsapp(){} // Compatibilidade com a tela antiga. Telefone nao e necessario.
+
 
   async function loadReports(){
     ui.reportTableBody.innerHTML='<tr><td colspan="10">Carregando...</td></tr>';clearMessage(ui.reportMessage);
@@ -911,7 +944,7 @@
     const rows=filteredReports,total=rows.length,totalOk=rows.reduce((s,r)=>s+Number(r.resumo?.ok||0),0),totalNc=rows.reduce((s,r)=>s+Number(r.resumo?.inconformidades||0),0),evaluated=rows.reduce((s,r)=>s+Number(r.resumo?.avaliados??((r.resumo?.ok||0)+(r.resumo?.inconformidades||0))),0),comp=evaluated?Math.round(totalOk/evaluated*100):0,placesNc=new Set(rows.filter(r=>Number(r.resumo?.inconformidades||0)>0).map(r=>normal(r.atelier)).filter(Boolean));
     ui.metricAudits.textContent=total;ui.metricCompliance.textContent=`${comp}%`;ui.metricNc.textContent=totalNc;ui.metricAteliersNc.textContent=placesNc.size;
     if(!rows.length){ui.reportTableBody.innerHTML='<tr><td colspan="10">Nenhum checklist encontrado para os filtros informados.</td></tr>';return}
-    ui.reportTableBody.innerHTML=rows.map(r=>{const sum=r.resumo||{},nc=Number(sum.inconformidades||0),status=nc?'inconforme':'conforme';return `<tr><td>${esc(formatDateTime(r.criadoEm||r.criadoEmISO))}</td><td><strong>${esc(r.modeloId)}</strong></td><td>${esc(sectorLabel(r.setor))}</td><td class="left">${esc(r.atelier||'-')}</td><td class="left">${esc(r.revisorNome||r.revisorEmail||'-')}</td><td>${esc(sum.ok||0)}</td><td>${esc(nc)}</td><td><strong>${esc(formatPct(sum.conformidade))}</strong></td><td><span class="badge ${status==='conforme'?'badge-ok':'badge-nc'}">${status==='conforme'?'Conforme':'Com NC'}</span></td><td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-report-detail="${esc(r.id)}">Detalhes</button><button class="btn btn-primary btn-sm" type="button" data-report-whats="${esc(r.id)}">Enviar WhatsApp</button></div></td></tr>`}).join('')
+    ui.reportTableBody.innerHTML=rows.map(r=>{const sum=r.resumo||{},nc=Number(sum.inconformidades||0),status=nc?'inconforme':'conforme';return `<tr><td>${esc(formatDateTime(r.criadoEm||r.criadoEmISO))}</td><td><strong>${esc(r.modeloId)}</strong></td><td>${esc(sectorLabel(r.setor))}</td><td class="left">${esc(r.atelier||'-')}</td><td class="left">${esc(r.revisorNome||r.revisorEmail||'-')}</td><td>${esc(sum.ok||0)}</td><td>${esc(nc)}</td><td><strong>${esc(formatPct(sum.conformidade))}</strong></td><td><span class="badge ${status==='conforme'?'badge-ok':'badge-nc'}">${status==='conforme'?'Conforme':'Com NC'}</span></td><td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-report-detail="${esc(r.id)}">Detalhes</button><button class="btn btn-primary btn-sm" type="button" data-report-whats="${esc(r.id)}">Compartilhar album</button></div></td></tr>`}).join('')
   }
   function openReportDetail(id){const r=reports.find(x=>x.id===id);if(!r)return;selectedReport=r;const sum=r.resumo||{};ui.detailTitle.textContent=`Checklist ${r.modeloId} · ${sectorLabel(r.setor)}`;ui.detailSubtitle.textContent=`${formatDateTime(r.criadoEm||r.criadoEmISO)} · ${r.atelier||'-'} · ${r.revisorNome||r.revisorEmail||'-'}`;ui.detailSummary.innerHTML=`<div class="metric"><small>Processos</small><strong>${sum.total||0}</strong></div><div class="metric"><small>OK</small><strong>${sum.ok||0}</strong></div><div class="metric"><small>Inconformidades</small><strong>${sum.inconformidades||0}</strong></div><div class="metric"><small>Conformidade</small><strong>${formatPct(sum.conformidade)}</strong></div>`;
     ui.detailProcesses.innerHTML=(r.processos||[]).map((p,i)=>`<div class="modal-process ${p.status==='nc'?'nc':p.status==='ok'?'ok':''}"><div class="section-title"><strong>${i+1}. ${esc(p.processo)}</strong><span class="badge ${p.status==='nc'?'badge-nc':p.status==='ok'?'badge-ok':'badge-na'}">${p.status==='nc'?'Inconformidade':p.status==='ok'?'OK':'N/A'}</span></div>${p.observacao?`<p style="margin:8px 0 0"><strong>Observação:</strong> ${esc(p.observacao)}</p>`:''}${(p.evidencias||[]).length?`<div class="evidence-grid">${p.evidencias.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener"><img src="${esc(e.url)}" alt="Evidência da inconformidade"></a>`).join('')}</div>`:''}</div>`).join('');ui.reportDetailModal.classList.add('show')}
@@ -927,7 +960,7 @@
   ui.saveAuditButton.addEventListener('click',()=>saveAudit(false));ui.saveWhatsAuditButton.addEventListener('click',()=>saveAudit(true));
   ui.applyReportFilters.addEventListener('click',applyReportFilters);[ui.reportFrom,ui.reportTo,ui.reportModel,ui.reportAtelier,ui.reportSector,ui.reportStatus,ui.reportReviewer].forEach(el=>el.addEventListener('change',applyReportFilters));ui.reloadReportsButton.addEventListener('click',loadReports);ui.printReportsButton.addEventListener('click',()=>window.print());
   ui.reportTableBody.addEventListener('click',e=>{const d=e.target.closest('[data-report-detail]');if(d){openReportDetail(d.dataset.reportDetail);return}const w=e.target.closest('[data-report-whats]');if(w){const r=reports.find(x=>x.id===w.dataset.reportWhats);if(r)openWhatsapp(r)}});ui.detailWhatsappButton.addEventListener('click',()=>selectedReport&&openWhatsapp(selectedReport));
-  if(ui.detailWhatsappButton){ui.detailWhatsappButton.textContent='Enviar WhatsApp';const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='btn btn-outline btn-sm';pdfBtn.textContent='Baixar PDF com fotos';pdfBtn.onclick=()=>selectedReport&&shareReportPdf(selectedReport);ui.detailWhatsappButton.parentElement.append(pdfBtn)}
+  if(ui.detailWhatsappButton){ui.detailWhatsappButton.textContent='Compartilhar album';const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='btn btn-outline btn-sm';pdfBtn.textContent='Baixar PDF com fotos';pdfBtn.onclick=()=>selectedReport&&shareReportPdf(selectedReport);ui.detailWhatsappButton.parentElement.append(pdfBtn)}
   $('closeShareLink').addEventListener('click',()=>$('shareLinkModal').classList.remove('show'));$('shareLinkModal').addEventListener('click',e=>{if(e.target===$('shareLinkModal'))$('shareLinkModal').classList.remove('show')});
   window.addEventListener('beforeunload',e=>{if(routeDirty()||(auditState&&auditState.rows.some(r=>r.status))){e.preventDefault();e.returnValue=''}});
   setupWorkModals();setupTabs();setupCatalog();
