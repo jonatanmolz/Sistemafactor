@@ -52,6 +52,10 @@
     .audit-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.audit-top h4{margin:0 0 3px}.audit-pattern{font-size:.82rem;color:#344054;margin:6px 0}.audit-note{font-size:.75rem;color:var(--muted)}
     .status-buttons{display:flex;gap:6px;flex-wrap:wrap}.status-choice{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 9px;font-weight:800;cursor:pointer;font-size:.78rem}.status-choice.active.ok{background:var(--green);border-color:var(--green);color:#fff}.status-choice.active.nc{background:var(--red);border-color:var(--red);color:#fff}.status-choice.active.na{background:#6c757d;border-color:#6c757d;color:#fff}
     .audit-fields{display:grid;grid-template-columns:1.5fr 1fr;gap:9px;margin-top:9px}.photo-box{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;background:#fff}.photo-box input{padding:5px;border:0}.photo-help{font-size:.7rem;color:var(--muted);margin-top:3px}.preview-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.preview-thumb{width:62px;height:62px;border-radius:7px;object-fit:cover;border:1px solid var(--bd)}
+    .photo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .photo-actions button{flex:1;min-width:125px;min-height:46px}
+    .photo-hidden-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+    .preview-entry{position:relative;display:inline-flex}.preview-remove{position:absolute;top:-5px;right:-5px;background:#c62828;color:white;border:0;border-radius:50%;min-width:24px;min-height:24px;font-weight:bold}
     .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.metric{border:1px solid var(--bd);border-radius:10px;padding:11px;background:#fff}.metric small{display:block;color:var(--muted);font-weight:800;text-transform:uppercase;font-size:.65rem}.metric strong{font-size:1.35rem;display:block;margin-top:3px}
     .table-wrap{overflow:auto;border:1px solid var(--bd);border-radius:10px;background:#fff}.report-table{width:100%;border-collapse:collapse;min-width:980px;font-size:.79rem}.report-table th,.report-table td{border-bottom:1px solid #e5e9ef;padding:8px;text-align:center;white-space:nowrap}.report-table th{background:#f2f4f7;position:sticky;top:0;z-index:2}.report-table td.left{text-align:left;white-space:normal}.badge{display:inline-flex;border-radius:999px;padding:4px 7px;font-size:.7rem;font-weight:900}.badge-ok{background:#d1e7dd;color:#0f5132}.badge-nc{background:#f8d7da;color:#842029}.badge-na{background:#e9ecef;color:#495057}
     .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:5000;display:none;align-items:center;justify-content:center;padding:14px}.modal-overlay.show{display:flex}.modal{width:min(980px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.modal-head{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--bd);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;z-index:3}.modal-body{padding:14px}.modal-process{border:1px solid var(--bd);border-radius:9px;padding:9px;margin-bottom:8px}.modal-process.nc{border-left:5px solid var(--red)}.modal-process.ok{border-left:5px solid var(--green)}.evidence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}.evidence-grid a{display:block}.evidence-grid img{width:100%;height:100px;object-fit:cover;border:1px solid var(--bd);border-radius:8px}
@@ -187,7 +191,7 @@
       <div id="auditList" class="audit-list"><div class="empty">Carregue um modelo e setor para iniciar.</div></div>
       <div class="actions right" style="margin-top:12px">
         <button class="btn btn-success" id="saveAuditButton" type="button" disabled>Salvar checklist</button>
-        <button class="btn btn-primary" id="saveWhatsAuditButton" type="button" disabled>Salvar e compartilhar PDF</button>
+        <button class="btn btn-primary" id="saveWhatsAuditButton" type="button" disabled>Salvar e compartilhar link</button>
       </div>
     </div>
   </section>
@@ -260,6 +264,22 @@
   <div class="modal-context" id="auditWorkContext"></div>
   <div class="modal-setup"><div><label for="workSector">1. Setor</label><select id="workSector"><option value="">Selecione o setor</option><option value="corte">Corte</option><option value="costura">Costura</option><option value="montagem">Montagem</option></select></div><div><label for="workAtelier">2. Ateliê / responsável do setor</label><select id="workAtelier" disabled><option value="">Selecione primeiro o setor</option></select></div><div><button class="btn btn-primary" type="button" id="workLoadAudit" style="width:100%;min-height:48px">Carregar processos</button></div></div><div class="hint" id="workAuditHint" aria-live="polite">Selecione primeiro o setor, depois o responsável.</div>
  </div></div>
+</div>
+
+<div class="modal-overlay" id="shareLinkModal" role="dialog" aria-modal="true" aria-labelledby="shareLinkTitle">
+  <div class="modal" style="max-width:540px;max-height:90dvh">
+    <div class="modal-head"><strong id="shareLinkTitle">Relatório pronto para compartilhar</strong><button type="button" class="btn btn-outline" id="closeShareLink">Fechar</button></div>
+    <div class="modal-body">
+      <p class="hint" style="font-size:.92rem">O destinatário abre o relatório com todos os processos e fotografias. O link vale por 30 dias e não exige login.</p>
+      <label for="publicReportLinkInput">Link do relatório</label><input id="publicReportLinkInput" readonly style="font-size:.8rem"/>
+      <div class="actions" style="display:grid;gap:10px;margin-top:14px">
+        <a class="btn btn-success" id="shareLinkWhatsapp" target="_blank" rel="noopener noreferrer" style="min-height:50px;text-decoration:none">Enviar pelo WhatsApp</a>
+        <button class="btn btn-primary" type="button" id="shareLinkCopy" style="min-height:48px">Copiar link</button>
+        <a class="btn btn-outline" id="shareLinkOpen" target="_blank" rel="noopener noreferrer" style="min-height:48px;text-decoration:none">Visualizar relatório</a>
+      </div>
+      <p id="shareLinkFeedback" class="hint" style="margin-top:12px" aria-live="polite"></p>
+    </div>
+  </div>
 </div>
 
 <script type="module">
@@ -546,12 +566,24 @@
     ui.auditList.innerHTML=auditState.rows.map((r,i)=>`<article class="audit-item ${r.status==='ok'?'status-ok':r.status==='nc'?'status-nc':r.status==='na'?'status-na':''}" data-audit-id="${esc(r.processoId)}">
       <div class="audit-top"><div><h4>${i+1}. ${esc(r.processo)}</h4></div>
       <div class="status-buttons"><button type="button" class="status-choice ok ${r.status==='ok'?'active':''}" data-audit-status="ok" data-audit-id="${esc(r.processoId)}">✓ OK</button><button type="button" class="status-choice nc ${r.status==='nc'?'active':''}" data-audit-status="nc" data-audit-id="${esc(r.processoId)}">! Inconformidade</button><button type="button" class="status-choice na ${r.status==='na'?'active':''}" data-audit-status="na" data-audit-id="${esc(r.processoId)}">N/A</button></div></div>
-      ${r.status==='nc'||r.observacao||r.files.length?`<div class="audit-fields"><div><label>Observação</label><textarea data-audit-note="${esc(r.processoId)}" placeholder="Descreva a inconformidade...">${esc(r.observacao)}</textarea></div><div class="photo-box"><label>Foto da inconformidade ${r.status==='nc'?'<span class="danger-text">(obrigatória)</span>':''}</label><input type="file" accept="image/*" capture="environment" multiple data-audit-photo="${esc(r.processoId)}"><div class="photo-help">Toque para abrir a câmera · até ${MAX_PHOTOS_PER_NC} fotos.</div><div class="preview-list">${(r.previewUrls||[]).map(u=>`<img class="preview-thumb" src="${esc(u)}" alt="Prévia da evidência">`).join('')}</div></div></div>`:''}
+      ${r.status==='nc'||r.observacao||r.files.length?`<div class="audit-fields"><div><label>Observação</label><textarea data-audit-note="${esc(r.processoId)}" placeholder="Descreva a inconformidade...">${esc(r.observacao)}</textarea></div><div class="photo-box"><label>Foto da inconformidade ${r.status==='nc'?'<span class="danger-text">(obrigatória)</span>':''}</label><div class="photo-actions"><button type="button" class="btn btn-outline" data-photo-action="camera" data-photo-id="${esc(r.processoId)}">📷 Tirar foto</button><button type="button" class="btn btn-outline" data-photo-action="gallery" data-photo-id="${esc(r.processoId)}">🖼️ Escolher da galeria</button></div><input class="photo-hidden-input" type="file" accept="image/*" capture="environment" data-audit-photo="${esc(r.processoId)}" data-photo-source="camera"><input class="photo-hidden-input" type="file" accept="image/*" multiple data-audit-photo="${esc(r.processoId)}" data-photo-source="gallery"><div class="photo-help">Até ${MAX_PHOTOS_PER_NC} fotos no total. Você pode misturar fotos da câmera e da galeria.</div><div class="preview-list">${(r.previewUrls||[]).map((u,j)=>`<span class="preview-entry"><img class="preview-thumb" src="${esc(u)}" alt="Prévia da evidência"><button class="preview-remove" type="button" data-remove-photo="${esc(r.processoId)}" data-photo-index="${j}" aria-label="Remover foto">×</button></span>`).join('')}</div></div></div>`:''}
     </article>`).join('');updateAuditSummary();ui.saveAuditButton.disabled=!canAudit||busy;ui.saveWhatsAuditButton.disabled=!canAudit||busy
   }
   function updateAuditSummary(){const rows=auditState?.rows||[];const ok=rows.filter(r=>r.status==='ok').length,nc=rows.filter(r=>r.status==='nc').length,pending=rows.filter(r=>!r.status).length;ui.auditTotal.textContent=rows.length;ui.auditOk.textContent=ok;ui.auditNc.textContent=nc;ui.auditPending.textContent=pending}
   function setAuditStatus(id,status){if(!auditState)return;const row=auditState.rows.find(r=>r.processoId===id);if(!row)return;row.status=status;renderAudit()}
-  function setAuditFiles(id,fileList){if(!auditState)return;const row=auditState.rows.find(r=>r.processoId===id);if(!row)return;(row.previewUrls||[]).forEach(u=>URL.revokeObjectURL(u));row.files=Array.from(fileList||[]).slice(0,MAX_PHOTOS_PER_NC);row.previewUrls=row.files.map(f=>URL.createObjectURL(f));renderAudit()}
+  function setAuditFiles(id,fileList){
+    if(!auditState)return;const row=auditState.rows.find(r=>r.processoId===id);if(!row)return;
+    const incoming=Array.from(fileList||[]).filter(f=>f.type.startsWith('image/'));
+    const capacity=MAX_PHOTOS_PER_NC-row.files.length;
+    if(incoming.length>capacity)alert(`Limite de ${MAX_PHOTOS_PER_NC} fotos por inconformidade. Foram adicionadas ${Math.max(0,capacity)} foto(s).`);
+    row.files.push(...incoming.slice(0,Math.max(0,capacity)));
+    row.previewUrls=(row.previewUrls||[]).concat(incoming.slice(0,Math.max(0,capacity)).map(f=>URL.createObjectURL(f)));
+    renderAudit();
+  }
+  function removeAuditPhoto(id,index){
+    const row=auditState?.rows.find(r=>r.processoId===id);if(!row||index<0||index>=row.files.length)return;
+    URL.revokeObjectURL(row.previewUrls[index]);row.files.splice(index,1);row.previewUrls.splice(index,1);renderAudit();
+  }
   function validateAudit(){
     if(!auditState)throw new Error('Carregue um checklist.');if(!auditState.rows.length)throw new Error('Este checklist está vazio.');
     for(const [i,r] of auditState.rows.entries()){if(!r.status)throw new Error(`Processo ${i+1}: marque OK, Inconformidade ou N/A.`);if(r.status==='nc'&&!r.files.length)throw new Error(`Processo ${i+1} (${r.processo}): a inconformidade precisa de pelo menos uma foto.`)}
@@ -559,8 +591,9 @@
 
   function loadBrowserImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não foi possível abrir a imagem. Use JPG, PNG ou WebP.'))};img.src=url})}
   async function optimizePhoto(file){if(!file||!file.type.startsWith('image/'))throw new Error('Selecione apenas arquivos de imagem.');if(file.size>MAX_SOURCE_BYTES)throw new Error('A foto original deve ter no máximo 25 MB.');const image=await loadBrowserImage(file);const factor=Math.min(1,1700/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*factor));canvas.height=Math.max(1,Math.round(image.naturalHeight*factor));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.82));canvas.width=0;canvas.height=0;if(!blob)throw new Error('Não foi possível compactar a foto.');if(blob.size>MAX_UPLOAD_BYTES)throw new Error('A foto compactada ultrapassou 5 MB.');return blob}
+  const immediatePhotoBlobs=new Map();
   function uploadBlob(ref,blob,onProgress){return new Promise((resolve,reject)=>{const task=uploadBytesResumable(ref,blob,{contentType:'image/jpeg'});task.on('state_changed',s=>onProgress?.(Math.round((s.bytesTransferred/(s.totalBytes||1))*100)),reject,resolve)})}
-  async function uploadEvidence(checklistId,row,file,index,total){const blob=await optimizePhoto(file);const rnd=newId('foto').replace(/[^a-zA-Z0-9-]/g,'');const path=`checklistsQualidade/${checklistId}/${encodeURIComponent(row.processoId)}/${rnd}.jpg`;const ref=storageRef(storage,path);let uploaded=false;try{showMessage(ui.auditMessage,'info',`Enviando evidência de “${row.processo}” (${index}/${total})...`);await uploadBlob(ref,blob);uploaded=true;const url=await getDownloadURL(ref);return {url,caminho:path,nomeOriginal:file.name.slice(0,100),criadaEm:new Date().toISOString(),criadoPor:currentUser.email}}catch(err){if(uploaded){try{await deleteObject(ref)}catch{}}throw err}}
+  async function uploadEvidence(checklistId,row,file,index,total){const blob=await optimizePhoto(file);const rnd=newId('foto').replace(/[^a-zA-Z0-9-]/g,'');const path=`checklistsQualidade/${checklistId}/${encodeURIComponent(row.processoId)}/${rnd}.jpg`;const ref=storageRef(storage,path);let uploaded=false;try{showMessage(ui.auditMessage,'info',`Enviando evidência de “${row.processo}” (${index}/${total})...`);await uploadBlob(ref,blob);uploaded=true;const url=await getDownloadURL(ref);immediatePhotoBlobs.set(url,blob);return {url,caminho:path,nomeOriginal:file.name.slice(0,100),criadaEm:new Date().toISOString(),criadoPor:currentUser.email}}catch(err){if(uploaded){try{await deleteObject(ref)}catch{}}throw err}}
 
   function auditSummary(rows){const valid=rows.filter(r=>r.status!=='na'),ok=rows.filter(r=>r.status==='ok').length,nc=rows.filter(r=>r.status==='nc').length,na=rows.filter(r=>r.status==='na').length,total=rows.length,compliance=valid.length?Math.round((ok/valid.length)*100):100;return {total,ok,inconformidades:nc,na,avaliados:valid.length,conformidade:compliance,statusGeral:nc?'inconforme':'conforme'}}
   async function saveAtelierContact(name,phone){const clean=cleanPhone(phone);if(!text(name)||!clean)return;const existing=atelierDirectory.find(a=>normal(a.nome)===normal(name));try{if(existing){await updateDoc(doc(db,'checklistAtelieres',existing.id),{nome:text(name),whatsapp:clean,atualizadoEm:serverTimestamp(),atualizadoPor:currentUser.email});existing.whatsapp=clean;existing.nome=text(name)}else{const ref=await addDoc(collection(db,'checklistAtelieres'),{nome:text(name),whatsapp:clean,criadoEm:serverTimestamp(),criadoPor:currentUser.email,atualizadoEm:serverTimestamp(),atualizadoPor:currentUser.email});atelierDirectory.push({id:ref.id,nome:text(name),whatsapp:clean})}}catch(err){console.warn('Checklist salvo, mas contato do ateliê não foi atualizado',err)}}
@@ -576,7 +609,7 @@
       const payload={modeloId:auditState.model,setor:auditState.sector,setorNome:sectorLabel(auditState.sector),atelier:auditState.atelier,atelierNormalizado:normal(auditState.atelier),atelierWhatsapp:phone,revisorEmail:currentUser.email,revisorNome:userName||currentUser.email,processos:savedRows,resumo:summary,statusGeral:summary.statusGeral,dataISO:nowIso.slice(0,10),criadoEmISO:nowIso,criadoEm:serverTimestamp(),roteiroModeloAtualizadoEm:auditState.routeUpdatedAt||null};
       await setDoc(docRef,payload);
       const saved={id:docRef.id,...payload,criadoEm:new Date(nowIso)};if(reportsLoaded){reports.unshift(saved);applyReportFilters()}showMessage(ui.auditMessage,'success',`Checklist salvo. ${summary.inconformidades} inconformidade(s); conformidade ${summary.conformidade}%.`);
-      closeWorkModal('audit',{force:true});if(sharePdf)await shareReportPdf(saved);cleanupAuditPreviews();auditState=null;ui.auditList.innerHTML='<div class="empty">Checklist salvo. Carregue outro modelo/setor para continuar.</div>';ui.auditModelRouteInfo.textContent='Checklist salvo';updateAuditSummary();ui.saveAuditButton.disabled=true;ui.saveWhatsAuditButton.disabled=true;
+      closeWorkModal('audit',{force:true});if(sharePdf)await shareReportLink(saved);cleanupAuditPreviews();auditState=null;ui.auditList.innerHTML='<div class="empty">Checklist salvo. Carregue outro modelo/setor para continuar.</div>';ui.auditModelRouteInfo.textContent='Checklist salvo';updateAuditSummary();ui.saveAuditButton.disabled=true;ui.saveWhatsAuditButton.disabled=true;
     }catch(err){console.error(err);for(const path of uploadedPaths){try{await deleteObject(storageRef(storage,path))}catch{}}showMessage(ui.auditMessage,'error','Não foi possível salvar o checklist: '+readableError(err))}finally{setBusy(false)}
   }
 
@@ -587,7 +620,7 @@
     lines.push('Favor revisar os pontos apontados e corrigir o processo.');return lines.join('\n')
   }
   async function pdfPhotoData(url){
-    try{const response=await fetch(url);if(!response.ok)throw new Error('Foto não disponível');const blob=await response.blob();return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})}catch(err){console.warn('Foto não incorporada no PDF',err);return null}
+    try{const cached=immediatePhotoBlobs.get(url);const response=cached?null:await fetch(url);if(response&&!response.ok)throw new Error('Foto não disponível');const blob=cached||await response.blob();return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})}catch(err){console.warn('Foto não incorporada no PDF',err);return null}
   }
   // Gerador PDF local (sem bibliotecas externas). Usado quando jsPDF nao carregou.
   // Suporta texto, paginacao, fotos e pagina A4. Mantem o funcionamento offline.
@@ -705,24 +738,44 @@
     const pages=pdf.internal.getNumberOfPages();for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(110);pdf.text(`Checklist ${report.id||''}  |  Pagina ${i}/${pages}`,margin,290)}
     return pdf.output('blob');
   }
-  async function shareReportPdf(report){
-    try{
-      const blob=await makeReportPdf(report);
-      const filename=`Checklist_${report.modeloId}_${report.setor}_${(report.dataISO||'').replace(/-/g,'')}.pdf`;
-      const file=new File([blob],filename,{type:'application/pdf'});
-      // O compartilhamento nativo permite escolher WhatsApp e anexar o arquivo,
-      // sem conhecer o numero do destinatario.
-      if(navigator.share&&navigator.canShare?.({files:[file]})){
-        try{await navigator.share({files:[file],title:`Checklist ${report.modeloId}`,text:`Checklist de qualidade - ${report.atelier}`});return}catch(err){if(err?.name==='AbortError')return;console.warn('Compartilhamento nativo indisponivel',err)}
-      }
-      const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      // No desktop, o WhatsApp Web nao aceita anexar PDF por links wa.me.
-      // O arquivo e baixado para que o usuario o anexe na conversa escolhida.
-      const msg='PDF do checklist baixado. Abra o WhatsApp e anexe o PDF na conversa do responsavel.\nArquivo: '+filename;
-      alert(msg);
-    }catch(err){console.error(err);alert('Não foi possível gerar/compartilhar o PDF: '+readableError(err))}
+  // Relatorio independente, sem acesso a outras colecoes do Factor.
+  // Cada link usa ID aleatorio e expira automaticamente em 30 dias nas regras do Firestore.
+  function publicReportUrl(id){return new URL('checklist_compartilhado.html?codigo='+encodeURIComponent(id),window.location.href).href}
+  async function publishReportLink(report){
+    if(location.protocol!=='https:' && location.hostname!=='localhost')throw new Error('Para enviar o link, publique checklist.html e checklist_compartilhado.html no mesmo site HTTPS. Um arquivo local C:/ nao pode ser compartilhado.');
+    const reference=doc(collection(db,'checklistRelatoriosPublicos'));
+    const expires=new Date(Date.now()+30*24*60*60*1000);
+    const payload={
+      checklistId:report.id,modeloId:String(report.modeloId||''),setor:String(report.setor||''),atelier:String(report.atelier||''),
+      revisorNome:String(report.revisorNome||''),criadoEmISO:String(report.criadoEmISO||''),
+      resumo:report.resumo||auditSummary(report.processos||[]),
+      processos:(report.processos||[]).map(p=>({processo:String(p.processo||''),status:String(p.status||''),observacao:String(p.observacao||''),evidencias:(p.evidencias||[]).map(e=>({url:String(e.url||'')}))})),
+      criadoPorUid:currentUser.uid,criadoEm:serverTimestamp(),expiraEm:expires
+    };
+    await setDoc(reference,payload);
+    return publicReportUrl(reference.id);
   }
-  function openWhatsapp(report){shareReportPdf(report)}
+  async function shareReportLink(report){
+    try{
+      const url=await publishReportLink(report);
+      const message=`*FACTOR - RELATORIO DE QUALIDADE*\nModelo: ${report.modeloId}\nSetor: ${sectorLabel(report.setor)}\nAtelie: ${report.atelier}\nResultado: ${(report.resumo?.inconformidades||0)>0?'Inconformidades identificadas':'Conforme'}\n\nVeja o relatorio completo com fotos:\n${url}\n\nLink valido por 30 dias.`;
+      $('publicReportLinkInput').value=url;
+      $('shareLinkWhatsapp').href='https://wa.me/?text='+encodeURIComponent(message);
+      $('shareLinkOpen').href=url;
+      $('shareLinkFeedback').textContent='Escolha como deseja enviar. O WhatsApp permite selecionar o destinatario, sem digitar o numero.';
+      $('shareLinkModal').classList.add('show');
+      $('shareLinkCopy').onclick=async()=>{
+        try{await navigator.clipboard.writeText(message);$('shareLinkFeedback').textContent='Mensagem e link copiados!'}
+        catch{const input=$('publicReportLinkInput');input.focus();input.select();document.execCommand('copy');$('shareLinkFeedback').textContent='Link copiado!'}
+      };
+    }catch(err){console.error('Compartilhar relatorio',err);alert('Checklist salvo, mas o link nao foi compartilhado: '+readableError(err))}
+  }
+  async function shareReportPdf(report){
+    try{const blob=await makeReportPdf(report);const filename=`Checklist_${report.modeloId}_${report.setor}_${(report.dataISO||'').replace(/-/g,'')}.pdf`;
+      const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(err){console.error(err);alert('Falha ao gerar PDF: '+readableError(err))}
+  }
+  function openWhatsapp(report){shareReportLink(report)}
   function autofillWhatsapp(){} // Compatibilidade com a tela antiga. Telefone nao e necessario.
 
   async function loadReports(){
@@ -739,7 +792,7 @@
     const rows=filteredReports,total=rows.length,totalOk=rows.reduce((s,r)=>s+Number(r.resumo?.ok||0),0),totalNc=rows.reduce((s,r)=>s+Number(r.resumo?.inconformidades||0),0),evaluated=rows.reduce((s,r)=>s+Number(r.resumo?.avaliados??((r.resumo?.ok||0)+(r.resumo?.inconformidades||0))),0),comp=evaluated?Math.round(totalOk/evaluated*100):0,placesNc=new Set(rows.filter(r=>Number(r.resumo?.inconformidades||0)>0).map(r=>normal(r.atelier)).filter(Boolean));
     ui.metricAudits.textContent=total;ui.metricCompliance.textContent=`${comp}%`;ui.metricNc.textContent=totalNc;ui.metricAteliersNc.textContent=placesNc.size;
     if(!rows.length){ui.reportTableBody.innerHTML='<tr><td colspan="10">Nenhum checklist encontrado para os filtros informados.</td></tr>';return}
-    ui.reportTableBody.innerHTML=rows.map(r=>{const sum=r.resumo||{},nc=Number(sum.inconformidades||0),status=nc?'inconforme':'conforme';return `<tr><td>${esc(formatDateTime(r.criadoEm||r.criadoEmISO))}</td><td><strong>${esc(r.modeloId)}</strong></td><td>${esc(sectorLabel(r.setor))}</td><td class="left">${esc(r.atelier||'-')}</td><td class="left">${esc(r.revisorNome||r.revisorEmail||'-')}</td><td>${esc(sum.ok||0)}</td><td>${esc(nc)}</td><td><strong>${esc(formatPct(sum.conformidade))}</strong></td><td><span class="badge ${status==='conforme'?'badge-ok':'badge-nc'}">${status==='conforme'?'Conforme':'Com NC'}</span></td><td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-report-detail="${esc(r.id)}">Detalhes</button><button class="btn btn-primary btn-sm" type="button" data-report-whats="${esc(r.id)}">PDF / WhatsApp</button></div></td></tr>`}).join('')
+    ui.reportTableBody.innerHTML=rows.map(r=>{const sum=r.resumo||{},nc=Number(sum.inconformidades||0),status=nc?'inconforme':'conforme';return `<tr><td>${esc(formatDateTime(r.criadoEm||r.criadoEmISO))}</td><td><strong>${esc(r.modeloId)}</strong></td><td>${esc(sectorLabel(r.setor))}</td><td class="left">${esc(r.atelier||'-')}</td><td class="left">${esc(r.revisorNome||r.revisorEmail||'-')}</td><td>${esc(sum.ok||0)}</td><td>${esc(nc)}</td><td><strong>${esc(formatPct(sum.conformidade))}</strong></td><td><span class="badge ${status==='conforme'?'badge-ok':'badge-nc'}">${status==='conforme'?'Conforme':'Com NC'}</span></td><td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-report-detail="${esc(r.id)}">Detalhes</button><button class="btn btn-primary btn-sm" type="button" data-report-whats="${esc(r.id)}">Enviar link</button></div></td></tr>`}).join('')
   }
   function openReportDetail(id){const r=reports.find(x=>x.id===id);if(!r)return;selectedReport=r;const sum=r.resumo||{};ui.detailTitle.textContent=`Checklist ${r.modeloId} · ${sectorLabel(r.setor)}`;ui.detailSubtitle.textContent=`${formatDateTime(r.criadoEm||r.criadoEmISO)} · ${r.atelier||'-'} · ${r.revisorNome||r.revisorEmail||'-'}`;ui.detailSummary.innerHTML=`<div class="metric"><small>Processos</small><strong>${sum.total||0}</strong></div><div class="metric"><small>OK</small><strong>${sum.ok||0}</strong></div><div class="metric"><small>Inconformidades</small><strong>${sum.inconformidades||0}</strong></div><div class="metric"><small>Conformidade</small><strong>${formatPct(sum.conformidade)}</strong></div>`;
     ui.detailProcesses.innerHTML=(r.processos||[]).map((p,i)=>`<div class="modal-process ${p.status==='nc'?'nc':p.status==='ok'?'ok':''}"><div class="section-title"><strong>${i+1}. ${esc(p.processo)}</strong><span class="badge ${p.status==='nc'?'badge-nc':p.status==='ok'?'badge-ok':'badge-na'}">${p.status==='nc'?'Inconformidade':p.status==='ok'?'OK':'N/A'}</span></div>${p.observacao?`<p style="margin:8px 0 0"><strong>Observação:</strong> ${esc(p.observacao)}</p>`:''}${(p.evidencias||[]).length?`<div class="evidence-grid">${p.evidencias.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener"><img src="${esc(e.url)}" alt="Evidência da inconformidade"></a>`).join('')}</div>`:''}</div>`).join('');ui.reportDetailModal.classList.add('show')}
@@ -751,10 +804,12 @@
   ui.processList.addEventListener('click',e=>{const remove=e.target.closest('[data-remove-route]');if(remove){const id=remove.dataset.removeRoute;draftRoute[activeRouteSector]=draftRoute[activeRouteSector].filter(r=>r.id!==id);renderRouteEditor();return}const move=e.target.closest('[data-move]');if(move){const rows=draftRoute[activeRouteSector],idx=rows.findIndex(r=>r.id===move.dataset.routeId),to=move.dataset.move==='up'?idx-1:idx+1;if(idx>=0&&to>=0&&to<rows.length){[rows[idx],rows[to]]=[rows[to],rows[idx]];renderRouteEditor()}}});
   ui.copyRouteButton.addEventListener('click',()=>{ui.copySourceModel.value='';clearMessage(ui.copyRouteMessage);ui.copyRouteModal.classList.add('show')});ui.confirmCopyRouteButton.addEventListener('click',copyRouteFromOther);
   ui.startAuditButton.addEventListener('click',async()=>{await startAudit();if(auditState)showWorkModal('audit');else alert(ui.auditMessage.textContent||'Não foi possível carregar o checklist.')});ui.clearAuditButton.addEventListener('click',clearAudit);ui.auditAtelier.addEventListener('change',()=>autofillWhatsapp(ui.auditAtelier.value));
-  ui.auditList.addEventListener('click',e=>{const b=e.target.closest('[data-audit-status]');if(b)setAuditStatus(b.dataset.auditId,b.dataset.auditStatus)});ui.auditList.addEventListener('input',e=>{if(e.target.dataset.auditNote&&auditState){const row=auditState.rows.find(r=>r.processoId===e.target.dataset.auditNote);if(row)row.observacao=e.target.value}});ui.auditList.addEventListener('change',e=>{if(e.target.dataset.auditPhoto)setAuditFiles(e.target.dataset.auditPhoto,e.target.files)});
+  ui.auditList.addEventListener('click',e=>{const choose=e.target.closest('[data-photo-action]');if(choose){const input=ui.auditList.querySelector('input[data-audit-photo=\"'+CSS.escape(choose.dataset.photoId)+'\"][data-photo-source=\"'+choose.dataset.photoAction+'\"]');input?.click();return}const remove=e.target.closest('[data-remove-photo]');if(remove){removeAuditPhoto(remove.dataset.removePhoto,Number(remove.dataset.photoIndex));return}const b=e.target.closest('[data-audit-status]');if(b)setAuditStatus(b.dataset.auditId,b.dataset.auditStatus)});ui.auditList.addEventListener('input',e=>{if(e.target.dataset.auditNote&&auditState){const row=auditState.rows.find(r=>r.processoId===e.target.dataset.auditNote);if(row)row.observacao=e.target.value}});ui.auditList.addEventListener('change',e=>{if(e.target.dataset.auditPhoto)setAuditFiles(e.target.dataset.auditPhoto,e.target.files)});
   ui.saveAuditButton.addEventListener('click',()=>saveAudit(false));ui.saveWhatsAuditButton.addEventListener('click',()=>saveAudit(true));
   ui.applyReportFilters.addEventListener('click',applyReportFilters);[ui.reportFrom,ui.reportTo,ui.reportModel,ui.reportAtelier,ui.reportSector,ui.reportStatus,ui.reportReviewer].forEach(el=>el.addEventListener('change',applyReportFilters));ui.reloadReportsButton.addEventListener('click',loadReports);ui.printReportsButton.addEventListener('click',()=>window.print());
   ui.reportTableBody.addEventListener('click',e=>{const d=e.target.closest('[data-report-detail]');if(d){openReportDetail(d.dataset.reportDetail);return}const w=e.target.closest('[data-report-whats]');if(w){const r=reports.find(x=>x.id===w.dataset.reportWhats);if(r)openWhatsapp(r)}});ui.detailWhatsappButton.addEventListener('click',()=>selectedReport&&openWhatsapp(selectedReport));
+  if(ui.detailWhatsappButton){ui.detailWhatsappButton.textContent='Compartilhar link';const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='btn btn-outline btn-sm';pdfBtn.textContent='Baixar PDF com fotos';pdfBtn.onclick=()=>selectedReport&&shareReportPdf(selectedReport);ui.detailWhatsappButton.parentElement.append(pdfBtn)}
+  $('closeShareLink').addEventListener('click',()=>$('shareLinkModal').classList.remove('show'));$('shareLinkModal').addEventListener('click',e=>{if(e.target===$('shareLinkModal'))$('shareLinkModal').classList.remove('show')});
   window.addEventListener('beforeunload',e=>{if(routeDirty()||(auditState&&auditState.rows.some(r=>r.status))){e.preventDefault();e.returnValue=''}});
   setupWorkModals();setupTabs();setupCatalog();
 
