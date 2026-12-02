@@ -292,7 +292,7 @@
   const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 
   const VIEW_LEVELS=new Set(['05','06','07']);
-  const ROUTE_EDIT_LEVELS=new Set(['05','07']);
+  const ROUTE_EDIT_LEVELS=new Set(['05','06','07']);
   const AUDIT_LEVELS=new Set(['05','06','07']);
   const SECTORS={corte:'Corte',costura:'Costura',montagem:'Montagem'};
   const MAX_ROUTE_ROWS=80,MAX_PHOTOS_PER_NC=3,MAX_SOURCE_BYTES=25*1024*1024,MAX_UPLOAD_BYTES=5*1024*1024;
@@ -740,9 +740,11 @@
   }
   // Relatorio independente, sem acesso a outras colecoes do Factor.
   // Cada link usa ID aleatorio e expira automaticamente em 30 dias nas regras do Firestore.
-  function publicReportUrl(id){return new URL('checklist_compartilhado.html?codigo='+encodeURIComponent(id),window.location.href).href}
+  // Endereco oficial da instalacao Factor no GitHub Pages.
+  // Funciona inclusive quando o operador testa checklist.html via file:///C:/.
+  const PUBLIC_REPORT_BASE_URL='https://jonatanmolz.github.io/Sistemafactor/checklist_compartilhado.html';
+  function publicReportUrl(id){const url=new URL(PUBLIC_REPORT_BASE_URL);url.searchParams.set('codigo',String(id));return url.href}
   async function publishReportLink(report){
-    if(location.protocol!=='https:' && location.hostname!=='localhost')throw new Error('Para enviar o link, publique checklist.html e checklist_compartilhado.html no mesmo site HTTPS. Um arquivo local C:/ nao pode ser compartilhado.');
     const reference=doc(collection(db,'checklistRelatoriosPublicos'));
     const expires=new Date(Date.now()+30*24*60*60*1000);
     const payload={
